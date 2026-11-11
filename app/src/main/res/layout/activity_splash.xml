@@ -36,7 +36,7 @@
         android:textStyle="bold"
         android:gravity="center"
         app:layout_constraintTop_toTopOf="parent"
-        android:layout_marginTop="100dp"
+        android:layout_marginTop="120dp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
@@ -144,13 +144,17 @@
         <!-- Back button -->
         <TextView
             android:id="@+id/btnBack"
-            android:layout_width="64dp"
-            android:layout_height="64dp"
+            android:layout_width="60dp"
+            android:layout_height="60dp"
+            android:layout_marginStart="5dp"
             android:layout_gravity="start|center_vertical"
             android:gravity="center"
             android:text="←"
             android:textColor="#000000"
             android:textSize="30sp"
+            android:clickable="true"
+            android:focusable="true"
+            android:elevation="2dp"
             android:background="@drawable/bg_back_circle" />
 
         <!-- Swipe instruction -->
@@ -158,11 +162,13 @@
             android:id="@+id/txtSwipe"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:layout_marginStart="70dp"
             android:gravity="center"
-            android:paddingStart="80dp"
             android:text="Get started     › › ›"
             android:textColor="#000000"
-            android:textSize="13sp" />
+            android:textSize="13sp"
+            android:clickable="false"
+            android:focusable="false" />
 
         <!-- Draggable black circle -->
         <ImageView
