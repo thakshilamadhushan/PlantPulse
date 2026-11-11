@@ -1,48 +1,183 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
+<androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background"
-    android:orientation="vertical"
-    android:gravity="center_horizontal"
-    android:padding="24dp">
+    android:background="#F0F1EE">
 
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="65dp"
-        android:text="Discover New Way"
-        android:textSize="34sp"
-        android:textStyle="bold"
-        android:textColor="@color/black"
-        android:gravity="center"/>
+    <!-- Main plant image with transparent background -->
 
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="5dp"
-        android:gravity="center"
-        android:text="to Care Your Plant"
-        android:textColor="@color/black"
-        android:textSize="29sp" />
+    <!-- Main heading -->
 
     <ImageView
-        android:layout_width="387dp"
-        android:layout_height="543dp"
-        android:layout_weight="1"
-        android:contentDescription="PlantPulse welcome plant"
+        android:id="@+id/imgPlant"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
         android:scaleType="fitCenter"
-        android:src="@drawable/plant_welcome" />
+        android:src="@drawable/plant_welcome"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHeight_percent="0.76"
+        app:layout_constraintHorizontal_bias="1.0"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="1.0" />
 
-    <Button
-        android:id="@+id/btnGetStarted"
-        android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:text="Get Started"
-        android:textAllCaps="false"
-        android:textColor="@color/black"
-        android:backgroundTint="@null"
-        android:background="@drawable/rounded_button"/>
+    <TextView
+        android:id="@+id/txtTitle"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="24dp"
+        android:layout_marginEnd="24dp"
+        android:text="Discover New Way"
+        android:textColor="#050505"
+        android:textSize="36sp"
+        android:textStyle="bold"
+        android:gravity="center"
+        app:layout_constraintTop_toTopOf="parent"
+        android:layout_marginTop="100dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
 
-</LinearLayout>
+    <TextView
+        android:id="@+id/txtSubtitle"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:text="to Care Your Plant"
+        android:textColor="#050505"
+        android:textSize="35sp"
+        android:gravity="center"
+        app:layout_constraintTop_toBottomOf="@id/txtTitle"
+        app:layout_constraintStart_toStartOf="@id/txtTitle"
+        app:layout_constraintEnd_toEndOf="@id/txtTitle" />
+
+    <!-- Floating humidity tag -->
+    <FrameLayout
+        android:id="@+id/humidityTag"
+        android:layout_width="124dp"
+        android:layout_height="64dp"
+        android:background="@drawable/bg_floating_tag"
+        android:rotation="12"
+        app:layout_constraintTop_toTopOf="parent"
+        android:layout_marginTop="305dp"
+        app:layout_constraintStart_toStartOf="parent"
+        android:layout_marginStart="15dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:layout_gravity="start"
+            android:gravity="center"
+            android:paddingStart="10dp"
+            android:text="Humidity"
+            android:textColor="#FFFFFF"
+            android:textSize="12sp" />
+
+        <FrameLayout
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:layout_gravity="end|center_vertical"
+            android:background="@drawable/bg_green_circle">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:text="♧"
+                android:textSize="30sp"
+                android:textColor="#000000" />
+        </FrameLayout>
+    </FrameLayout>
+
+    <!-- Floating moisture tag -->
+    <FrameLayout
+        android:id="@+id/moistureTag"
+        android:layout_width="126dp"
+        android:layout_height="64dp"
+        android:background="@drawable/bg_floating_tag"
+        android:rotation="-18"
+        app:layout_constraintTop_toTopOf="parent"
+        android:layout_marginTop="305dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginEnd="8dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:paddingStart="12dp"
+            android:text="Moisture"
+            android:textColor="#FFFFFF"
+            android:textSize="12sp" />
+
+        <FrameLayout
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:layout_gravity="end|center_vertical"
+            android:background="@drawable/bg_green_circle">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:text="☘"
+                android:textColor="#000000"
+                android:textSize="28sp" />
+        </FrameLayout>
+    </FrameLayout>
+
+
+    <!-- Swipe to Register -->
+    <FrameLayout
+        android:id="@+id/bottomNav"
+        android:layout_width="0dp"
+        android:layout_height="70dp"
+        android:layout_marginStart="20dp"
+        android:layout_marginEnd="20dp"
+        android:layout_marginBottom="42dp"
+        android:background="@drawable/bg_bottom_nav"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <!-- Back button -->
+        <TextView
+            android:id="@+id/btnBack"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:layout_gravity="start|center_vertical"
+            android:gravity="center"
+            android:text="←"
+            android:textColor="#000000"
+            android:textSize="30sp"
+            android:background="@drawable/bg_back_circle" />
+
+        <!-- Swipe instruction -->
+        <TextView
+            android:id="@+id/txtSwipe"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:paddingStart="80dp"
+            android:text="Get started     › › ›"
+            android:textColor="#000000"
+            android:textSize="13sp" />
+
+        <!-- Draggable black circle -->
+        <ImageView
+            android:id="@+id/btnGetStarted"
+            android:layout_width="58dp"
+            android:layout_height="58dp"
+            android:layout_gravity="start|center_vertical"
+            android:layout_marginStart="78dp"
+            android:background="@drawable/bg_black_circle"
+            android:src="@drawable/baseline_play_arrow_24"
+            android:padding="17dp"
+            android:scaleType="fitCenter"
+            android:elevation="6dp"
+            android:contentDescription="Swipe to get started" />
+
+    </FrameLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>
