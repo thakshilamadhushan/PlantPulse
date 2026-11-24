@@ -13,7 +13,9 @@
         android:theme="@style/Theme.PlantPulse">
         <activity
             android:name=".RegisterActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:theme="@style/PlantPulseRegisterTheme"
+            android:windowSoftInputMode="adjustResize"/>
         <activity
             android:name=".SplashActivity"
             android:exported="true" >
