@@ -46,14 +46,6 @@ public class RegisterActivity extends AppCompatActivity {
         });
         ViewCompat.requestApplyInsets(scroll);
 
-        TextView brand = findViewById(R.id.brand);
-        SpannableString wordmark = new SpannableString("PlantPulse");
-        wordmark.setSpan(new ForegroundColorSpan(Color.parseColor("#102B1D")),
-                0, 5, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        wordmark.setSpan(new ForegroundColorSpan(Color.parseColor("#398509")),
-                5, wordmark.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        brand.setText(wordmark);
-
         EditText fullName = findViewById(R.id.fullName);
         EditText email = findViewById(R.id.email);
         EditText password = findViewById(R.id.password);
