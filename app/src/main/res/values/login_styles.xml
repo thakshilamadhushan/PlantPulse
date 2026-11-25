@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="login_wordmark">Plant<font color="#398509">Pulse</font></string>
+    <string name="login_register_link"><u>Register</u></string>
+
+    <style name="PlantPulseLoginTheme"
+        parent="Theme.Material3.Light.NoActionBar" />
+
+    <style name="PlantPulseLoginLabel">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginBottom">5dp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">#101110</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <style name="PlantPulseLoginInput">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">50dp</item>
+        <item name="android:background">@drawable/register_field</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:textColor">#101110</item>
+        <item name="android:textColorHint">#606460</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="PlantPulseLoginLink" parent="Widget.AppCompat.Button.Borderless">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:minWidth">48dp</item>
+        <item name="android:paddingStart">0dp</item>
+        <item name="android:paddingEnd">0dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textColor">#101110</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <style name="PlantPulseLoginDivider">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">1dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">#28101110</item>
+    </style>
+
+    <style name="PlantPulseLoginProvider" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textColor">#101110</item>
+        <item name="cornerRadius">24dp</item>
+        <item name="strokeColor">#33101110</item>
+    </style>
+</resources>

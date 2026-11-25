@@ -1,15 +1,11 @@
 package com.example.plantpulse;
 
-import android.graphics.Color;
 import android.os.Bundle;
-import android.text.SpannableString;
-import android.text.Spanned;
-import android.text.style.ForegroundColorSpan;
 import android.util.Patterns;
 import android.view.View;
 import android.widget.CheckBox;
 import android.widget.EditText;
-import android.widget.TextView;
+import android.content.Intent;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -86,9 +82,8 @@ public class RegisterActivity extends AppCompatActivity {
 
         findViewById(R.id.login).setOnClickListener(view -> {
             // Once LoginActivity exists, replace this Toast with:
-            // startActivity(new Intent(this, LoginActivity.class));
-            Toast.makeText(this, "Login screen is not connected yet",
-                    Toast.LENGTH_SHORT).show();
+            startActivity(new Intent(this, LoginActivity.class));
+            // Toast.makeText(this, "Login screen is not connected yet", Toast.LENGTH_SHORT).show();
         });
     }
 

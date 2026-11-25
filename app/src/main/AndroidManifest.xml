@@ -12,13 +12,18 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.PlantPulse">
         <activity
+            android:name=".LoginActivity"
+            android:exported="false"
+            android:theme="@style/PlantPulseLoginTheme"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
             android:name=".RegisterActivity"
             android:exported="false"
             android:theme="@style/PlantPulseRegisterTheme"
-            android:windowSoftInputMode="adjustResize"/>
+            android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".SplashActivity"
-            android:exported="true" >
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
