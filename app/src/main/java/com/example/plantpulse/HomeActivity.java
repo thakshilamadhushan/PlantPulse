@@ -18,8 +18,8 @@ import androidx.core.view.WindowInsetsControllerCompat;
 
 public class HomeActivity extends AppCompatActivity {
 
-    private static final int GREEN = 0xFF279900;
-    private static final int INK = 0xFF111111;
+    private static final int GREEN = 0xFF168E00;
+    private static final int INK = 0xFF777777;
 
     private ScrollView dashboardScroll;
     private LinearLayout dashboardPlaceholder;
