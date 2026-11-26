@@ -12,6 +12,10 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.PlantPulse">
         <activity
+            android:name=".HomeActivity"
+            android:exported="false"
+            android:theme="@style/PlantPulseLoginTheme" />
+        <activity
             android:name=".LoginActivity"
             android:exported="false"
             android:theme="@style/PlantPulseLoginTheme"

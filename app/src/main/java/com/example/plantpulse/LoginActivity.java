@@ -6,7 +6,7 @@ import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.Toast;
-
+import android.content.Intent;
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
@@ -54,7 +54,9 @@ public class LoginActivity extends AppCompatActivity {
             }
 
             // Call your email and password sign-in service here.
-            showMessage("Form validated. Sign-in service is required.");
+            // showMessage("Form validated. Sign-in service is required.");
+            startActivity(new Intent(LoginActivity.this, HomeActivity.class));
+            finish();
         });
 
         password.setOnEditorActionListener((view, actionId, event) -> {
@@ -76,7 +78,7 @@ public class LoginActivity extends AppCompatActivity {
                 showMessage("Google sign-in requires provider setup."));
 
         findViewById(R.id.loginFacebook).setOnClickListener(view ->
-                showMessage("Apple sign-in requires provider setup."));
+                showMessage("Facebook sign-in requires provider setup."));
 
         findViewById(R.id.loginRegister).setOnClickListener(view -> finish());
     }

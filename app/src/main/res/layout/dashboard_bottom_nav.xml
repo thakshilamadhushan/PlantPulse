@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:background="#FFFFFF"
+    android:baselineAligned="false"
+    android:paddingTop="6dp"
+    android:paddingBottom="6dp"
+    android:weightSum="5">
+
+    <!-- Home Tab -->
+
+    <LinearLayout
+        android:id="@+id/dashboardTab0"
+        android:layout_width="0dp"
+        android:layout_height="56dp"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:clickable="true"
+        android:focusable="true"
+        android:contentDescription="Home"
+        android:foreground="?attr/selectableItemBackground">
+
+        <ImageView
+            android:id="@+id/dashboardTabIcon0"
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:scaleType="fitCenter"
+            android:importantForAccessibility="no"
+            android:src="@drawable/home_tab" />
+
+        <TextView
+            android:id="@+id/dashboardTabLabel0"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:importantForAccessibility="no"
+            android:maxLines="1"
+            android:text="Home"
+            android:textColor="#111111"
+            android:textSize="11sp" />
+
+    </LinearLayout>
+
+    <!-- History Tab -->
+
+    <LinearLayout
+        android:id="@+id/dashboardTab1"
+        android:layout_width="0dp"
+        android:layout_height="56dp"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:clickable="true"
+        android:focusable="true"
+        android:contentDescription="History"
+        android:foreground="?attr/selectableItemBackground">
+
+        <ImageView
+            android:id="@+id/dashboardTabIcon1"
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:scaleType="fitCenter"
+            android:importantForAccessibility="no"
+            android:src="@drawable/history_tab" />
+
+        <TextView
+            android:id="@+id/dashboardTabLabel1"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:importantForAccessibility="no"
+            android:maxLines="1"
+            android:text="History"
+            android:textColor="#111111"
+            android:textSize="11sp" />
+
+    </LinearLayout>
+
+    <!-- Plants Tab -->
+
+    <LinearLayout
+        android:id="@+id/dashboardTab2"
+        android:layout_width="0dp"
+        android:layout_height="56dp"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:clickable="true"
+        android:focusable="true"
+        android:contentDescription="Plants"
+        android:foreground="?attr/selectableItemBackground">
+
+        <ImageView
+            android:id="@+id/dashboardTabIcon2"
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:scaleType="fitCenter"
+            android:importantForAccessibility="no"
+            android:src="@drawable/plants_tab" />
+
+        <TextView
+            android:id="@+id/dashboardTabLabel2"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:importantForAccessibility="no"
+            android:maxLines="1"
+            android:text="Plants"
+            android:textColor="#111111"
+            android:textSize="11sp" />
+
+    </LinearLayout>
+
+    <!-- Community Tab -->
+
+    <LinearLayout
+        android:id="@+id/dashboardTab3"
+        android:layout_width="0dp"
+        android:layout_height="56dp"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:clickable="true"
+        android:focusable="true"
+        android:contentDescription="Community"
+        android:foreground="?attr/selectableItemBackground">
+
+        <ImageView
+            android:id="@+id/dashboardTabIcon3"
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:scaleType="fitCenter"
+            android:importantForAccessibility="no"
+            android:src="@drawable/community_tab" />
+
+        <TextView
+            android:id="@+id/dashboardTabLabel3"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:importantForAccessibility="no"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:text="Community"
+            android:textColor="#111111"
+            android:textSize="11sp" />
+
+    </LinearLayout>
+
+    <!-- Settings Tab -->
+
+    <LinearLayout
+        android:id="@+id/dashboardTab4"
+        android:layout_width="0dp"
+        android:layout_height="56dp"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:clickable="true"
+        android:focusable="true"
+        android:contentDescription="Settings"
+        android:foreground="?attr/selectableItemBackground">
+
+        <ImageView
+            android:id="@+id/dashboardTabIcon4"
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:scaleType="fitCenter"
+            android:importantForAccessibility="no"
+            android:src="@drawable/settings_tab" />
+
+        <TextView
+            android:id="@+id/dashboardTabLabel4"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:importantForAccessibility="no"
+            android:maxLines="1"
+            android:text="Settings"
+            android:textColor="#111111"
+            android:textSize="11sp" />
+
+    </LinearLayout>
+
+</LinearLayout>

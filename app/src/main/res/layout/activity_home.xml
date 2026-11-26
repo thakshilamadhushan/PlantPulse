@@ -1,0 +1,590 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:id="@+id/dashboardRoot"
+    android:background="#FFFFFF">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+        <ScrollView
+            android:id="@+id/dashboardScroll"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scrollbars="none">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:id="@+id/dashboardHome"
+                android:paddingStart="18dp"
+                android:paddingEnd="18dp"
+                android:paddingTop="19dp"
+                android:paddingBottom="10dp">
+
+                <ImageView
+                    android:id="@+id/imgLogo"
+                    android:layout_width="120dp"
+                    android:layout_height="40dp"
+                    android:layout_marginStart="0dp"
+                    android:layout_marginTop="4dp"
+                    android:layout_gravity="start"
+                    android:src="@drawable/plantpulse_logo"
+                    android:scaleType="fitStart"
+                    android:contentDescription="PlantPulse" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_marginTop="20dp"
+                    android:layout_marginBottom="16dp"
+                    android:gravity="center_vertical">
+                    <TextView
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:text="T"
+                        android:textSize="17sp"
+                        android:textColor="#111111"
+                        android:textStyle="bold"
+                        android:gravity="center"
+                        android:background="@drawable/dashboard_mint" />
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:layout_weight="1"
+                        android:paddingStart="9dp">
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Morning, Thakshila"
+                            android:textSize="12sp"
+                            android:textColor="#111111" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="plants looks good Today"
+                            android:textSize="14sp"
+                            android:textColor="#111111"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                    <ImageView
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:src="@drawable/home_bell"
+                        android:importantForAccessibility="yes"
+                        android:scaleType="fitCenter"
+                        android:id="@+id/dashboardBell"
+                        android:contentDescription="Notifications"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:foreground="?attr/selectableItemBackground"
+                        android:background="@drawable/dashboard_mint"
+                        android:padding="4dp" />
+                </LinearLayout>
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="114dp"
+                        android:orientation="vertical"
+                        android:layout_weight="2.6"
+                        android:background="@drawable/dashboard_card"
+                        android:padding="8dp">
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal">
+                            <ImageView
+                                android:layout_width="62dp"
+                                android:layout_height="59dp"
+                                android:src="@drawable/money_plant"
+                                android:importantForAccessibility="no"
+                                android:scaleType="fitCenter" />
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:paddingStart="4dp"
+                                android:paddingTop="4dp">
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Money Plant"
+                                    android:textSize="16sp"
+                                    android:textColor="#111111"
+                                    android:textStyle="bold" />
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Balcony"
+                                    android:textSize="12sp"
+                                    android:textColor="#111111" />
+                            </LinearLayout>
+                        </LinearLayout>
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:background="#FFFFFF" />
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:layout_marginTop="4dp">
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:orientation="horizontal"
+                                android:layout_weight="1"
+                                android:gravity="center_vertical">
+                                <ImageView
+                                    android:layout_width="22dp"
+                                    android:layout_height="28dp"
+                                    android:src="@drawable/home_temperature"
+                                    android:importantForAccessibility="no"
+                                    android:scaleType="fitCenter" />
+                                <LinearLayout
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:orientation="vertical"
+                                    android:paddingStart="4dp">
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="Temperature"
+                                        android:textSize="10sp"
+                                        android:textColor="#111111" />
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="24°C"
+                                        android:textSize="14sp"
+                                        android:textColor="#111111"
+                                        android:textStyle="bold" />
+                                </LinearLayout>
+                            </LinearLayout>
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:orientation="horizontal"
+                                android:layout_weight="1"
+                                android:gravity="center_vertical">
+                                <ImageView
+                                    android:layout_width="22dp"
+                                    android:layout_height="28dp"
+                                    android:src="@drawable/home_humidity"
+                                    android:importantForAccessibility="no"
+                                    android:scaleType="fitCenter" />
+                                <LinearLayout
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:orientation="vertical"
+                                    android:paddingStart="4dp">
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="Humidity"
+                                        android:textSize="10sp"
+                                        android:textColor="#111111" />
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="45%"
+                                        android:textSize="14sp"
+                                        android:textColor="#111111"
+                                        android:textStyle="bold" />
+                                </LinearLayout>
+                            </LinearLayout>
+                        </LinearLayout>
+                    </LinearLayout>
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="114dp"
+                        android:orientation="vertical"
+                        android:id="@+id/dashboardAnalytics"
+                        android:contentDescription="See Plant Analytics"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:foreground="?attr/selectableItemBackground"
+                        android:layout_weight="1"
+                        android:layout_marginStart="10dp"
+                        android:background="@drawable/dashboard_lime"
+                        android:gravity="center">
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="See Plant&#xA;Analytics"
+                            android:textSize="11sp"
+                            android:textColor="#111111"
+                            android:gravity="center" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="➜"
+                            android:textSize="30sp"
+                            android:textColor="#111111"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </LinearLayout>
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="142dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/dashboard_card"
+                    android:clipToOutline="true">
+                    <ImageView
+                        android:layout_width="120dp"
+                        android:layout_gravity="end"
+                        android:layout_marginEnd="5dp"
+                        android:layout_height="match_parent"
+                        android:src="@drawable/money_plant"
+                        android:importantForAccessibility="no"
+                        android:scaleType="fitCenter" />
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="14dp">
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Money Plant"
+                            android:textSize="20sp"
+                            android:textColor="#111111"
+                            android:textStyle="bold" />
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:layout_marginTop="4dp">
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Easy Care"
+                                android:textSize="10sp"
+                                android:textColor="#111111"
+                                android:background="@drawable/dashboard_white"
+                                android:paddingStart="9dp"
+                                android:paddingEnd="9dp"
+                                android:paddingTop="3dp"
+                                android:paddingBottom="3dp"
+                                android:layout_marginEnd="5dp" />
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="4 Types"
+                                android:textSize="10sp"
+                                android:textColor="#111111"
+                                android:background="@drawable/dashboard_white"
+                                android:paddingStart="9dp"
+                                android:paddingEnd="9dp"
+                                android:paddingTop="3dp"
+                                android:paddingBottom="3dp"
+                                android:layout_marginEnd="5dp" />
+                        </LinearLayout>
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="This beautiful indoor plant in&#xA;white pot"
+                            android:textSize="12sp"
+                            android:textColor="#111111"
+                            android:layout_marginTop="12dp" />
+                    </LinearLayout>
+                </FrameLayout>
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:id="@+id/dashboardReminder"
+                    android:contentDescription="Watering reminder"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center_vertical"
+                    android:minHeight="61dp"
+                    android:background="@drawable/dashboard_card"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="12dp"
+                    android:paddingTop="6dp"
+                    android:paddingBottom="6dp">
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:layout_weight="1">
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="You didn’t watered your plant"
+                            android:textSize="14sp"
+                            android:textColor="#111111"
+                            android:textStyle="bold" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="4 days in a row"
+                            android:textSize="12sp"
+                            android:textColor="#111111" />
+                    </LinearLayout>
+                    <TextView
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:text="↗"
+                        android:textSize="20sp"
+                        android:textColor="#A1FA5E"
+                        android:textStyle="bold"
+                        android:gravity="center"
+                        android:background="@drawable/dashboard_black" />
+                </LinearLayout>
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_marginTop="7dp">
+                    <FrameLayout
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/dashboard_plant_card"
+                        android:layout_height="200dp"
+                        android:layout_marginEnd="5dp"
+                        android:clipToOutline="true">
+                        <ImageView
+                            android:layout_width="match_parent"
+                            android:layout_height="178dp"
+                            android:src="@drawable/calathea_plant"
+                            android:importantForAccessibility="no"
+                            android:scaleType="fitCenter"
+                            android:layout_gravity="end|center_vertical"
+                            android:translationX="70dp" />
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="10dp">
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Balcony"
+                                android:textSize="11sp"
+                                android:textColor="#111111" />
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Calathea"
+                                android:textSize="15sp"
+                                android:textColor="#111111"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:layout_gravity="bottom"
+                            android:padding="10dp">
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:orientation="horizontal"
+                                android:layout_weight="1"
+                                android:gravity="center_vertical">
+                                <View
+                                    android:layout_width="4dp"
+                                    android:layout_height="26dp"
+                                    android:background="@drawable/dashboard_lime" />
+                                <LinearLayout
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:orientation="vertical"
+                                    android:paddingStart="5dp">
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="14%"
+                                        android:textSize="14sp"
+                                        android:textColor="#111111"
+                                        android:textStyle="bold" />
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="Water"
+                                        android:textSize="10sp"
+                                        android:textColor="#111111" />
+                                </LinearLayout>
+                            </LinearLayout>
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:orientation="horizontal"
+                                android:layout_weight="1"
+                                android:gravity="center_vertical">
+                                <View
+                                    android:layout_width="4dp"
+                                    android:layout_height="26dp"
+                                    android:background="@drawable/dashboard_lime" />
+                                <LinearLayout
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:orientation="vertical"
+                                    android:paddingStart="5dp">
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="98%"
+                                        android:textSize="14sp"
+                                        android:textColor="#111111"
+                                        android:textStyle="bold" />
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="Moisture"
+                                        android:textSize="10sp"
+                                        android:textColor="#111111" />
+                                </LinearLayout>
+                            </LinearLayout>
+                        </LinearLayout>
+                    </FrameLayout>
+                    <FrameLayout
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/dashboard_plant_card"
+                        android:layout_height="200dp"
+                        android:layout_marginStart="5dp"
+                        android:clipToOutline="true">
+                        <ImageView
+                            android:layout_width="match_parent"
+                            android:layout_height="178dp"
+                            android:src="@drawable/aglaonema_plant"
+                            android:importantForAccessibility="no"
+                            android:scaleType="fitCenter"
+                            android:layout_gravity="end|center_vertical"
+                            android:translationX="70dp" />
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="10dp">
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Hallway"
+                                android:textSize="11sp"
+                                android:textColor="#111111" />
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Aglaonema"
+                                android:textSize="15sp"
+                                android:textColor="#111111"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:layout_gravity="bottom"
+                            android:padding="10dp">
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:orientation="horizontal"
+                                android:layout_weight="1"
+                                android:gravity="center_vertical">
+                                <View
+                                    android:layout_width="4dp"
+                                    android:layout_height="26dp"
+                                    android:background="@drawable/dashboard_lime" />
+                                <LinearLayout
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:orientation="vertical"
+                                    android:paddingStart="5dp">
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="35%"
+                                        android:textSize="14sp"
+                                        android:textColor="#111111"
+                                        android:textStyle="bold" />
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="Water"
+                                        android:textSize="10sp"
+                                        android:textColor="#111111" />
+                                </LinearLayout>
+                            </LinearLayout>
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:orientation="horizontal"
+                                android:layout_weight="1"
+                                android:gravity="center_vertical">
+                                <View
+                                    android:layout_width="4dp"
+                                    android:layout_height="26dp"
+                                    android:background="@drawable/dashboard_lime" />
+                                <LinearLayout
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:orientation="vertical"
+                                    android:paddingStart="5dp">
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="85%"
+                                        android:textSize="14sp"
+                                        android:textColor="#111111"
+                                        android:textStyle="bold" />
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="Moisture"
+                                        android:textSize="10sp"
+                                        android:textColor="#111111" />
+                                </LinearLayout>
+                            </LinearLayout>
+                        </LinearLayout>
+                    </FrameLayout>
+                </LinearLayout>
+            </LinearLayout>
+        </ScrollView>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:id="@+id/dashboardPlaceholder"
+            android:visibility="gone"
+            android:padding="24dp">
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text=""
+                android:textSize="22sp"
+                android:textColor="#111111"
+                android:textStyle="bold"
+                android:id="@+id/dashboardPlaceholderTitle" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Coming soon"
+                android:textSize="14sp"
+                android:textColor="#111111" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="#F1F1F1" />
+
+    <include layout="@layout/dashboard_bottom_nav" />
+
+</LinearLayout>
