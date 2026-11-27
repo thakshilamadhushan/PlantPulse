@@ -16,6 +16,11 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 
+import android.widget.ArrayAdapter;
+import android.widget.Spinner;
+import android.view.Gravity;
+import android.util.TypedValue;
+
 public class HomeActivity extends AppCompatActivity {
 
     private static final int GREEN = 0xFF168E00;
@@ -24,6 +29,7 @@ public class HomeActivity extends AppCompatActivity {
     private ScrollView dashboardScroll;
     private LinearLayout dashboardPlaceholder;
     private TextView dashboardPlaceholderTitle;
+    private View dashboardHistory;
 
     private int selectedTab = 0;
 
@@ -73,6 +79,11 @@ public class HomeActivity extends AppCompatActivity {
         setContentView(R.layout.activity_home);
 
         View root = findViewById(R.id.dashboardRoot);
+
+        dashboardHistory =
+                findViewById(R.id.dashboardHistory);
+
+        setupHistory();
 
         // Handle status bar and navigation bar spacing
         ViewCompat.setOnApplyWindowInsetsListener(
@@ -148,7 +159,8 @@ public class HomeActivity extends AppCompatActivity {
 
         selectedTab = index;
 
-        // Update navigation colors
+        // Update navigation icon and label colors
+
         for (int i = 0; i < tabNames.length; i++) {
 
             boolean isSelected = i == index;
@@ -162,18 +174,25 @@ public class HomeActivity extends AppCompatActivity {
             tabLabels[i].setTextColor(color);
         }
 
-        // Display selected page
+        // Hide all pages first
+
+        dashboardScroll.setVisibility(View.GONE);
+
+        dashboardHistory.setVisibility(View.GONE);
+
+        dashboardPlaceholder.setVisibility(View.GONE);
+
+        // Show the selected page
+
         if (index == 0) {
 
             dashboardScroll.setVisibility(View.VISIBLE);
 
-            dashboardPlaceholder.setVisibility(View.GONE);
+        } else if (index == 1) {
 
-            dashboardScroll.scrollTo(0, 0);
+            dashboardHistory.setVisibility(View.VISIBLE);
 
         } else {
-
-            dashboardScroll.setVisibility(View.GONE);
 
             dashboardPlaceholder.setVisibility(View.VISIBLE);
 
@@ -216,6 +235,299 @@ public class HomeActivity extends AppCompatActivity {
                         "Watering reminder",
                         Toast.LENGTH_SHORT
                 ).show()
+        );
+    }
+
+    private void setupHistory() {
+
+        Spinner plantSpinner =
+                findViewById(R.id.historyPlantSpinner);
+
+        Spinner periodSpinner =
+                findViewById(R.id.historyPeriodSpinner);
+
+        String[] plants = {
+                "Money Plant",
+                "Calathea",
+                "Aglaonema"
+        };
+
+        String[] periods = {
+                "Last 7 Days",
+                "Last 14 Days",
+                "Last 30 Days"
+        };
+
+        ArrayAdapter<String> plantAdapter =
+                new ArrayAdapter<>(
+                        this,
+                        android.R.layout.simple_spinner_item,
+                        plants
+                );
+
+        plantAdapter.setDropDownViewResource(
+                android.R.layout.simple_spinner_dropdown_item
+        );
+
+        plantSpinner.setAdapter(plantAdapter);
+
+        ArrayAdapter<String> periodAdapter =
+                new ArrayAdapter<>(
+                        this,
+                        android.R.layout.simple_spinner_item,
+                        periods
+                );
+
+        periodAdapter.setDropDownViewResource(
+                android.R.layout.simple_spinner_dropdown_item
+        );
+
+        periodSpinner.setAdapter(periodAdapter);
+
+        // History sub tabs
+
+        findViewById(R.id.historyOverviewTab)
+                .setOnClickListener(v -> showHistorySection(0));
+
+        findViewById(R.id.historySensorTab)
+                .setOnClickListener(v -> showHistorySection(1));
+
+        findViewById(R.id.historyEventsTab)
+                .setOnClickListener(v -> showHistorySection(2));
+
+        findViewById(R.id.historySeeAll)
+                .setOnClickListener(v -> showHistorySection(1));
+
+        // Add recent records
+
+        LinearLayout records =
+                findViewById(R.id.historyRecords);
+
+        records.removeAllViews();
+
+        addHistoryRecord(records,
+                "Nov 26, 10:00 AM", "60%", "27°C");
+
+        addHistoryRecord(records,
+                "Nov 25, 10:00 AM", "56%", "28°C");
+
+        addHistoryRecord(records,
+                "Nov 24, 10:00 AM", "62%", "27°C");
+
+        showHistorySection(0);
+    }
+
+    private void showHistorySection(int selected) {
+
+        TextView[] historyTabs = {
+
+                findViewById(R.id.historyOverviewTab),
+
+                findViewById(R.id.historySensorTab),
+
+                findViewById(R.id.historyEventsTab)
+        };
+
+        for (int i = 0; i < historyTabs.length; i++) {
+
+            boolean active = i == selected;
+
+            historyTabs[i].setBackgroundResource(
+                    active
+                            ? R.drawable.history_selected
+                            : R.drawable.history_pill
+            );
+
+            historyTabs[i].setTextColor(
+                    active ? Color.WHITE : INK
+            );
+        }
+
+        View overview =
+                findViewById(R.id.historyOverviewContent);
+
+        View otherContent =
+                findViewById(R.id.historyOtherContent);
+
+        TextView title =
+                findViewById(R.id.historyOtherTitle);
+
+        LinearLayout records =
+                findViewById(R.id.historyOtherRecords);
+
+        records.removeAllViews();
+
+        if (selected == 0) {
+
+            overview.setVisibility(View.VISIBLE);
+
+            otherContent.setVisibility(View.GONE);
+
+        } else {
+
+            overview.setVisibility(View.GONE);
+
+            otherContent.setVisibility(View.VISIBLE);
+
+            if (selected == 1) {
+
+                title.setText("Sensor Data");
+
+                addHistoryRecord(records,
+                        "Nov 26, 10:00 AM", "60%", "27°C");
+
+                addHistoryRecord(records,
+                        "Nov 25, 10:00 AM", "56%", "28°C");
+
+                addHistoryRecord(records,
+                        "Nov 24, 10:00 AM", "62%", "27°C");
+
+                addHistoryRecord(records,
+                        "Nov 23, 10:00 AM", "52%", "26°C");
+
+                addHistoryRecord(records,
+                        "Nov 22, 10:00 AM", "80%", "28°C");
+
+            } else {
+
+                title.setText("Plant Events");
+
+                addHistoryRecord(records,
+                        "Nov 26", "Low moisture", "");
+
+                addHistoryRecord(records,
+                        "Nov 22", "Watered", "");
+
+                addHistoryRecord(records,
+                        "Nov 20", "Plant added", "");
+            }
+        }
+    }
+
+    private void addHistoryRecord(
+            LinearLayout container,
+            String date,
+            String moisture,
+            String temperature) {
+
+        if (container.getChildCount() > 0) {
+
+            View divider = new View(this);
+
+            divider.setBackgroundColor(
+                    Color.parseColor("#E5E7E5")
+            );
+
+            container.addView(
+                    divider,
+                    new LinearLayout.LayoutParams(
+                            -1, historyDp(1)
+                    )
+            );
+        }
+
+        LinearLayout row = new LinearLayout(this);
+
+        row.setOrientation(LinearLayout.HORIZONTAL);
+
+        row.setGravity(Gravity.CENTER_VERTICAL);
+
+        row.setPadding(
+                historyDp(12),
+                historyDp(12),
+                historyDp(12),
+                historyDp(12)
+        );
+
+        TextView dateText = new TextView(this);
+
+        dateText.setText("▦ " + date);
+
+        dateText.setTextSize(11);
+
+        dateText.setTextColor(INK);
+
+        row.addView(
+                dateText,
+                new LinearLayout.LayoutParams(0, -2, 2)
+        );
+
+        TextView moistureText = new TextView(this);
+
+        moistureText.setText(moisture);
+
+        moistureText.setTextSize(12);
+
+        moistureText.setTextColor(GREEN);
+
+        moistureText.setTypeface(
+                null, android.graphics.Typeface.BOLD
+        );
+
+        moistureText.setGravity(Gravity.CENTER);
+
+        row.addView(
+                moistureText,
+                new LinearLayout.LayoutParams(0, -2, 1)
+        );
+
+        if (!temperature.isEmpty()) {
+
+            TextView tempText = new TextView(this);
+
+            tempText.setText(temperature);
+
+            tempText.setTextSize(12);
+
+            tempText.setTextColor(
+                    Color.parseColor("#FF851B")
+            );
+
+            tempText.setTypeface(
+                    null, android.graphics.Typeface.BOLD
+            );
+
+            tempText.setGravity(Gravity.CENTER);
+
+            row.addView(
+                    tempText,
+                    new LinearLayout.LayoutParams(0, -2, 1)
+            );
+        }
+
+        TextView arrow = new TextView(this);
+
+        arrow.setText("›");
+
+        arrow.setTextSize(20);
+
+        arrow.setTextColor(INK);
+
+        row.addView(arrow);
+
+        container.addView(
+                row,
+                new LinearLayout.LayoutParams(-1, -2)
+        );
+
+        row.setOnClickListener(v ->
+                new androidx.appcompat.app.AlertDialog.Builder(this)
+                        .setTitle("Record Details")
+                        .setMessage(
+                                date + "\n\n" +
+                                        moisture + "\n" +
+                                        temperature
+                        )
+                        .setPositiveButton("Close", null)
+                        .show()
+        );
+    }
+
+    private int historyDp(float value) {
+
+        return Math.round(
+                value * getResources()
+                        .getDisplayMetrics().density
         );
     }
 

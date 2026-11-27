@@ -556,6 +556,14 @@
                 </LinearLayout>
             </LinearLayout>
         </ScrollView>
+
+        <include
+            android:id="@+id/dashboardHistory"
+            layout="@layout/dashboard_history"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone"/>
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

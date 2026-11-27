@@ -1,0 +1,391 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/historyScroll"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#FFFFFF"
+    android:scrollbars="none"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="18dp"
+        android:paddingEnd="18dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="20dp">
+
+        <!-- PlantPulse Logo -->
+
+        <ImageView
+            android:layout_width="120dp"
+            android:layout_height="40dp"
+            android:src="@drawable/plantpulse_logo"
+            android:scaleType="fitStart"
+            android:contentDescription="PlantPulse"/>
+
+        <!-- Plant and Date Filters -->
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1.6"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:background="@drawable/history_pill"
+                android:paddingStart="5dp"
+                android:paddingEnd="10dp">
+
+                <ImageView
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:src="@drawable/money_plant"
+                    android:scaleType="fitCenter"
+                    android:contentDescription="Selected plant"/>
+
+                <Spinner
+                    android:id="@+id/historyPlantSpinner"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"/>
+
+            </LinearLayout>
+
+            <Spinner
+                android:id="@+id/historyPeriodSpinner"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:layout_marginStart="12dp"
+                android:background="@drawable/history_pill"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"/>
+
+        </LinearLayout>
+
+        <!-- History Sub Tabs -->
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="36dp"
+            android:layout_marginTop="22dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/historyOverviewTab"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@drawable/history_selected"
+                android:gravity="center"
+                android:text="Overview"
+                android:textColor="#FFFFFF"
+                android:textSize="12sp"
+                android:textStyle="bold"/>
+
+            <TextView
+                android:id="@+id/historySensorTab"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:layout_marginStart="7dp"
+                android:background="@drawable/history_pill"
+                android:gravity="center"
+                android:text="Sensor Data"
+                android:textColor="#17251C"
+                android:textSize="12sp"
+                android:textStyle="bold"/>
+
+            <TextView
+                android:id="@+id/historyEventsTab"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:layout_marginStart="7dp"
+                android:background="@drawable/history_pill"
+                android:gravity="center"
+                android:text="Events"
+                android:textColor="#17251C"
+                android:textSize="12sp"
+                android:textStyle="bold"/>
+
+        </LinearLayout>
+
+        <!-- Overview Content -->
+
+        <LinearLayout
+            android:id="@+id/historyOverviewContent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <!-- Trends Chart Card -->
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/history_outline"
+                android:orientation="vertical"
+                android:padding="12dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Trends"
+                        android:textSize="17sp"
+                        android:textStyle="bold"
+                        android:textColor="#17251C"/>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="● Moisture"
+                        android:textSize="10sp"
+                        android:textColor="#279900"/>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:text="● Temp."
+                        android:textSize="10sp"
+                        android:textColor="#FF851B"/>
+
+                </LinearLayout>
+
+                <com.example.plantpulse.HistoryChartView
+                    android:id="@+id/historyChart"
+                    android:layout_width="match_parent"
+                    android:layout_height="170dp"
+                    android:layout_marginTop="8dp"
+                    android:contentDescription="Moisture and temperature history chart"/>
+
+            </LinearLayout>
+
+            <!-- Average Section -->
+
+            <TextView
+                android:id="@+id/historyAverageTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:layout_marginBottom="10dp"
+                android:text="Average (Last 7 Days)"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:textColor="#17251C"/>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="90dp"
+                android:orientation="horizontal">
+
+                <!-- Moisture Card -->
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:background="@drawable/dashboard_card"
+                    android:padding="12dp"
+                    android:gravity="center_vertical">
+
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:layout_gravity="center_horizontal"
+                        android:src="@drawable/home_humidity"
+                        android:tint="#279900"
+                        android:importantForAccessibility="no"/>
+
+                    <TextView
+                        android:id="@+id/historyAvgMoisture"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="58%"
+                        android:textSize="20sp"
+                        android:textStyle="bold"
+                        android:textColor="#17251C"/>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Moisture"
+                        android:textSize="11sp"
+                        android:textColor="#17251C"/>
+
+                </LinearLayout>
+
+                <!-- Temperature Card -->
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:layout_marginStart="8dp"
+                    android:orientation="vertical"
+                    android:background="@drawable/dashboard_card"
+                    android:padding="12dp"
+                    android:gravity="center_vertical">
+
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:layout_gravity="center_horizontal"
+                        android:src="@drawable/home_temperature"
+                        android:tint="#FF5722"
+                        android:importantForAccessibility="no"/>
+
+                    <TextView
+                        android:id="@+id/historyAvgTemperature"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="27.3°C"
+                        android:textSize="20sp"
+                        android:textStyle="bold"
+                        android:textColor="#17251C"/>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Temperature"
+                        android:textSize="10sp"
+                        android:textColor="#17251C"/>
+
+                </LinearLayout>
+
+                <!-- Light Card -->
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:layout_marginStart="8dp"
+                    android:orientation="vertical"
+                    android:background="@drawable/dashboard_card"
+                    android:padding="12dp"
+                    android:gravity="center_vertical">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="22dp"
+                        android:gravity="center"
+                        android:text="☀"
+                        android:textSize="20sp"
+                        android:textColor="#E5A900"/>
+
+                    <TextView
+                        android:id="@+id/historyAvgLight"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="72%"
+                        android:textSize="20sp"
+                        android:textStyle="bold"
+                        android:textColor="#17251C"/>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Light"
+                        android:textSize="11sp"
+                        android:textColor="#17251C"/>
+
+                </LinearLayout>
+
+            </LinearLayout>
+
+            <!-- Recent Records Heading -->
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:layout_marginBottom="10dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Recent Records"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:textColor="#17251C"/>
+
+                <TextView
+                    android:id="@+id/historySeeAll"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="See All →"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:textColor="#279900"
+                    android:padding="5dp"
+                    android:clickable="true"
+                    android:focusable="true"/>
+
+            </LinearLayout>
+
+            <!-- Recent Records Container -->
+
+            <LinearLayout
+                android:id="@+id/historyRecords"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/history_outline"
+                android:orientation="vertical"/>
+
+        </LinearLayout>
+
+        <!-- Sensor Data and Events Content -->
+
+        <LinearLayout
+            android:id="@+id/historyOtherContent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginTop="16dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/historyOtherTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:textColor="#17251C"/>
+
+            <LinearLayout
+                android:id="@+id/historyOtherRecords"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="vertical"
+                android:background="@drawable/history_outline"/>
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+</ScrollView>
