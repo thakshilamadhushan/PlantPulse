@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/historyScroll"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -24,7 +25,7 @@
             android:layout_height="40dp"
             android:src="@drawable/plantpulse_logo"
             android:scaleType="fitStart"
-            android:contentDescription="PlantPulse"/>
+            android:contentDescription="PlantPulse" />
 
         <!-- Plant and Date Filters -->
 
@@ -49,13 +50,13 @@
                     android:layout_height="40dp"
                     android:src="@drawable/money_plant"
                     android:scaleType="fitCenter"
-                    android:contentDescription="Selected plant"/>
+                    android:contentDescription="Selected plant" />
 
                 <Spinner
                     android:id="@+id/historyPlantSpinner"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
-                    android:layout_weight="1"/>
+                    android:layout_weight="1" />
 
             </LinearLayout>
 
@@ -67,7 +68,7 @@
                 android:layout_marginStart="12dp"
                 android:background="@drawable/history_pill"
                 android:paddingStart="10dp"
-                android:paddingEnd="10dp"/>
+                android:paddingEnd="10dp" />
 
         </LinearLayout>
 
@@ -89,7 +90,7 @@
                 android:text="Overview"
                 android:textColor="#FFFFFF"
                 android:textSize="12sp"
-                android:textStyle="bold"/>
+                android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/historySensorTab"
@@ -102,7 +103,7 @@
                 android:text="Sensor Data"
                 android:textColor="#17251C"
                 android:textSize="12sp"
-                android:textStyle="bold"/>
+                android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/historyEventsTab"
@@ -115,7 +116,7 @@
                 android:text="Events"
                 android:textColor="#17251C"
                 android:textSize="12sp"
-                android:textStyle="bold"/>
+                android:textStyle="bold" />
 
         </LinearLayout>
 
@@ -150,14 +151,14 @@
                         android:text="Trends"
                         android:textSize="17sp"
                         android:textStyle="bold"
-                        android:textColor="#17251C"/>
+                        android:textColor="#17251C" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="● Moisture"
                         android:textSize="10sp"
-                        android:textColor="#279900"/>
+                        android:textColor="#279900" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -165,7 +166,7 @@
                         android:layout_marginStart="14dp"
                         android:text="● Temp."
                         android:textSize="10sp"
-                        android:textColor="#FF851B"/>
+                        android:textColor="#FF851B" />
 
                 </LinearLayout>
 
@@ -174,7 +175,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="170dp"
                     android:layout_marginTop="8dp"
-                    android:contentDescription="Moisture and temperature history chart"/>
+                    android:contentDescription="Moisture and temperature history chart" />
 
             </LinearLayout>
 
@@ -189,7 +190,7 @@
                 android:text="Average (Last 7 Days)"
                 android:textSize="16sp"
                 android:textStyle="bold"
-                android:textColor="#17251C"/>
+                android:textColor="#17251C" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -212,8 +213,8 @@
                         android:layout_height="22dp"
                         android:layout_gravity="center_horizontal"
                         android:src="@drawable/home_humidity"
-                        android:tint="#279900"
-                        android:importantForAccessibility="no"/>
+                        android:importantForAccessibility="no"
+                        app:tint="#279900" />
 
                     <TextView
                         android:id="@+id/historyAvgMoisture"
@@ -251,8 +252,8 @@
                         android:layout_height="22dp"
                         android:layout_gravity="center_horizontal"
                         android:src="@drawable/home_temperature"
-                        android:tint="#FF5722"
-                        android:importantForAccessibility="no"/>
+                        android:importantForAccessibility="no"
+                        app:tint="#FF5722" />
 
                     <TextView
                         android:id="@+id/historyAvgTemperature"

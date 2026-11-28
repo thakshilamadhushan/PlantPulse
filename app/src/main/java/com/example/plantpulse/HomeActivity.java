@@ -21,6 +21,18 @@ import android.widget.Spinner;
 import android.view.Gravity;
 import android.util.TypedValue;
 
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.widget.EditText;
+
+import androidx.recyclerview.widget.RecyclerView;
+import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.appcompat.app.AlertDialog;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
 public class HomeActivity extends AppCompatActivity {
 
     private static final int GREEN = 0xFF168E00;
@@ -30,6 +42,20 @@ public class HomeActivity extends AppCompatActivity {
     private LinearLayout dashboardPlaceholder;
     private TextView dashboardPlaceholderTitle;
     private View dashboardHistory;
+    private View dashboardPlants;
+
+    private RecyclerView plantsRecyclerView;
+
+    private PlantAdapter plantAdapter;
+
+    private final List<Plant> allPlants =
+            new ArrayList<>();
+
+    private String selectedCategory = "All";
+
+    private String plantSearchQuery = "";
+
+    private boolean favoritesOnly = false;
 
     private int selectedTab = 0;
 
@@ -84,6 +110,11 @@ public class HomeActivity extends AppCompatActivity {
                 findViewById(R.id.dashboardHistory);
 
         setupHistory();
+
+        dashboardPlants =
+                findViewById(R.id.dashboardPlants);
+
+        setupPlants();
 
         // Handle status bar and navigation bar spacing
         ViewCompat.setOnApplyWindowInsetsListener(
@@ -159,7 +190,7 @@ public class HomeActivity extends AppCompatActivity {
 
         selectedTab = index;
 
-        // Update navigation icon and label colors
+        // Change bottom navigation colors
 
         for (int i = 0; i < tabNames.length; i++) {
 
@@ -174,15 +205,17 @@ public class HomeActivity extends AppCompatActivity {
             tabLabels[i].setTextColor(color);
         }
 
-        // Hide all pages first
+        // Hide all pages
 
         dashboardScroll.setVisibility(View.GONE);
 
         dashboardHistory.setVisibility(View.GONE);
 
+        dashboardPlants.setVisibility(View.GONE);
+
         dashboardPlaceholder.setVisibility(View.GONE);
 
-        // Show the selected page
+        // Display selected page
 
         if (index == 0) {
 
@@ -191,6 +224,10 @@ public class HomeActivity extends AppCompatActivity {
         } else if (index == 1) {
 
             dashboardHistory.setVisibility(View.VISIBLE);
+
+        } else if (index == 2) {
+
+            dashboardPlants.setVisibility(View.VISIBLE);
 
         } else {
 
@@ -529,6 +566,254 @@ public class HomeActivity extends AppCompatActivity {
                 value * getResources()
                         .getDisplayMetrics().density
         );
+    }
+
+    private void setupPlants() {
+
+        plantsRecyclerView =
+                findViewById(R.id.plantsRecyclerView);
+
+        plantsRecyclerView.setLayoutManager(
+                new GridLayoutManager(this, 2)
+        );
+
+        plantsRecyclerView.setHasFixedSize(true);
+        allPlants.clear();
+
+        // Sample plant data
+
+        allPlants.add(new Plant(
+                "Money Plant",
+                "Indoor",
+                R.drawable.money_plant,
+                true
+        ));
+
+        allPlants.add(new Plant(
+                "Calathea",
+                "Indoor",
+                R.drawable.calathea_plant,
+                false
+        ));
+
+        allPlants.add(new Plant(
+                "Aglaonema",
+                "Indoor",
+                R.drawable.aglaonema_plant,
+                true
+        ));
+
+        allPlants.add(new Plant(
+                "Snake Plant",
+                "Indoor",
+                R.drawable.snake_plant,
+                true
+        ));
+
+        allPlants.add(new Plant(
+                "Aloe Vera",
+                "Outdoor",
+                R.drawable.aloe_vera,
+                true
+        ));
+
+        allPlants.add(new Plant(
+                "Hibiscus",
+                "Outdoor",
+                R.drawable.hibiscus_plant,
+                false
+        ));
+
+        // Set adapter
+
+        plantAdapter = new PlantAdapter(
+                this,
+                allPlants,
+                this::filterPlants
+        );
+
+        plantsRecyclerView.setAdapter(plantAdapter);
+
+        // Category buttons
+
+        findViewById(R.id.categoryAll)
+                .setOnClickListener(v ->
+                        selectPlantCategory("All"));
+
+        findViewById(R.id.categoryIndoor)
+                .setOnClickListener(v ->
+                        selectPlantCategory("Indoor"));
+
+        findViewById(R.id.categoryOutdoor)
+                .setOnClickListener(v ->
+                        selectPlantCategory("Outdoor"));
+
+        findViewById(R.id.categoryLowCare)
+                .setOnClickListener(v ->
+                        selectPlantCategory("Low Care"));
+
+        // Search functionality
+
+        EditText search =
+                findViewById(R.id.plantSearch);
+
+        search.addTextChangedListener(new TextWatcher() {
+
+            @Override
+            public void beforeTextChanged(
+                    CharSequence s,
+                    int start,
+                    int count,
+                    int after) {
+            }
+
+            @Override
+            public void onTextChanged(
+                    CharSequence s,
+                    int start,
+                    int before,
+                    int count) {
+
+                plantSearchQuery = s.toString();
+
+                filterPlants();
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+            }
+        });
+
+        // Filter button
+
+        findViewById(R.id.plantFilter)
+                .setOnClickListener(v ->
+                        showPlantFilterDialog());
+
+        selectPlantCategory("All");
+    }
+
+    private void selectPlantCategory(String category) {
+
+        selectedCategory = category;
+
+        int[] categoryIds = {
+                R.id.categoryAll,
+                R.id.categoryIndoor,
+                R.id.categoryOutdoor,
+                R.id.categoryLowCare
+        };
+
+        String[] categories = {
+                "All",
+                "Indoor",
+                "Outdoor",
+                "Low Care"
+        };
+
+        for (int i = 0; i < categoryIds.length; i++) {
+
+            TextView button =
+                    findViewById(categoryIds[i]);
+
+            boolean active =
+                    categories[i].equals(category);
+
+            button.setBackgroundResource(
+                    active
+                            ? R.drawable.history_selected
+                            : R.drawable.history_pill
+            );
+
+            button.setTextColor(
+                    active ? Color.WHITE : INK
+            );
+        }
+
+        filterPlants();
+    }
+
+    private void filterPlants() {
+
+        List<Plant> filteredPlants =
+                new ArrayList<>();
+
+        String query = plantSearchQuery
+                .trim()
+                .toLowerCase(Locale.ROOT);
+
+        for (Plant plant : allPlants) {
+
+            boolean matchesSearch =
+                    plant.getName()
+                            .toLowerCase(Locale.ROOT)
+                            .contains(query);
+
+            boolean matchesCategory =
+                    selectedCategory.equals("All")
+                            || plant.getCategory()
+                            .equals(selectedCategory)
+                            || (
+                            selectedCategory.equals("Low Care")
+                                    && plant.isLowCare()
+                    );
+
+            boolean matchesFavorite =
+                    !favoritesOnly || plant.isFavorite();
+
+            if (matchesSearch
+                    && matchesCategory
+                    && matchesFavorite) {
+
+                filteredPlants.add(plant);
+            }
+        }
+
+        plantAdapter.updateList(filteredPlants);
+
+        TextView emptyText =
+                findViewById(R.id.plantsEmptyText);
+
+        boolean empty = filteredPlants.isEmpty();
+
+        emptyText.setVisibility(
+                empty ? View.VISIBLE : View.GONE
+        );
+
+        plantsRecyclerView.setVisibility(
+                empty ? View.GONE : View.VISIBLE
+        );
+    }
+
+    private void showPlantFilterDialog() {
+
+        String[] options = {
+                "All Plants",
+                "Favorite Plants"
+        };
+
+        int selected = favoritesOnly ? 1 : 0;
+
+        new AlertDialog.Builder(this)
+
+                .setTitle("Filter Plants")
+
+                .setSingleChoiceItems(
+                        options,
+                        selected,
+                        (dialog, which) -> {
+
+                            favoritesOnly = which == 1;
+
+                            filterPlants();
+
+                            dialog.dismiss();
+                        }
+                )
+
+                .setNegativeButton("Cancel", null)
+
+                .show();
     }
 
     @Override
