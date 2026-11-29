@@ -19,7 +19,6 @@ import androidx.core.view.WindowInsetsControllerCompat;
 import android.widget.ArrayAdapter;
 import android.widget.Spinner;
 import android.view.Gravity;
-import android.util.TypedValue;
 
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -32,27 +31,26 @@ import androidx.appcompat.app.AlertDialog;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-
-import android.widget.EditText;
-import android.widget.TextView;
-import android.widget.Toast;
-
-import androidx.appcompat.app.AlertDialog;
-import androidx.recyclerview.widget.RecyclerView;
 import androidx.recyclerview.widget.LinearLayoutManager;
-
-import java.util.ArrayList;
-import java.util.List;
 
 import android.content.Intent;
 import android.content.SharedPreferences;
+import androidx.appcompat.widget.SwitchCompat;
+
+import android.net.Uri;
+import android.content.Intent;
 import android.graphics.Color;
 import android.view.View;
-import android.widget.TextView;
+import android.widget.ArrayAdapter;
+import android.widget.EditText;
+import android.widget.ImageView;
+import android.widget.RadioGroup;
+import android.widget.Spinner;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.widget.SwitchCompat;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 
 public class HomeActivity extends AppCompatActivity {
 
@@ -99,6 +97,11 @@ public class HomeActivity extends AppCompatActivity {
     private SharedPreferences settingsPreferences;
 
     private String temperatureUnit = "°C";
+    private Uri selectedPlantImageUri;
+
+    private ImageView addPlantImage;
+
+    private View addPlantPhotoPlaceholder;
 
     private final String[] tabNames = {
             "Home",
@@ -707,6 +710,9 @@ public class HomeActivity extends AppCompatActivity {
         findViewById(R.id.categoryLowCare)
                 .setOnClickListener(v ->
                         selectPlantCategory("Low Care"));
+
+        findViewById(R.id.btnAddPlant)
+                .setOnClickListener(v -> showAddPlantDialog());
 
         // Search functionality
 
@@ -1467,6 +1473,265 @@ public class HomeActivity extends AppCompatActivity {
                 AlertDialog.BUTTON_POSITIVE
         ).setTextColor(Color.parseColor("#E60000"));
     }
+
+    private final ActivityResultLauncher<String[]>
+            plantImagePicker = registerForActivityResult(
+
+            new ActivityResultContracts.OpenDocument(),
+
+            uri -> {
+
+                if (uri != null) {
+
+                    selectedPlantImageUri = uri;
+
+                    try {
+                        getContentResolver()
+                                .takePersistableUriPermission(
+                                        uri,
+                                        Intent.FLAG_GRANT_READ_URI_PERMISSION
+                                );
+                    } catch (SecurityException e) {
+                        e.printStackTrace();
+                    }
+
+                    if (addPlantImage != null) {
+
+                        addPlantImage.setImageURI(uri);
+
+                        addPlantImage.setVisibility(
+                                View.VISIBLE
+                        );
+                    }
+
+                    if (addPlantPhotoPlaceholder != null) {
+
+                        addPlantPhotoPlaceholder.setVisibility(
+                                View.GONE
+                        );
+                    }
+                }
+            }
+    );
+
+
+    private void showAddPlantDialog() {
+
+        selectedPlantImageUri = null;
+
+        View dialogView = getLayoutInflater().inflate(
+                R.layout.dialog_add_plant,
+                null
+        );
+
+        EditText plantName = dialogView.findViewById(
+                R.id.inputPlantName
+        );
+
+        EditText plantLocation = dialogView.findViewById(
+                R.id.inputPlantLocation
+        );
+
+        Spinner speciesSpinner = dialogView.findViewById(
+                R.id.spinnerPlantSpecies
+        );
+
+        Spinner deviceSpinner = dialogView.findViewById(
+                R.id.spinnerPlantDevice
+        );
+
+        RadioGroup plantType = dialogView.findViewById(
+                R.id.radioPlantType
+        );
+
+        addPlantImage = dialogView.findViewById(
+                R.id.addPlantImage
+        );
+
+        addPlantPhotoPlaceholder = dialogView.findViewById(
+                R.id.addPlantPhotoPlaceholder
+        );
+
+        // Plant species options
+
+        String[] species = {
+                "Money Plant",
+                "Calathea",
+                "Aglaonema",
+                "Snake Plant",
+                "Aloe Vera",
+                "Peace Lily",
+                "Monstera",
+                "Other"
+        };
+
+        ArrayAdapter<String> speciesAdapter =
+                new ArrayAdapter<>(
+                        this,
+                        android.R.layout.simple_spinner_item,
+                        species
+                );
+
+        speciesAdapter.setDropDownViewResource(
+                android.R.layout.simple_spinner_dropdown_item
+        );
+
+        speciesSpinner.setAdapter(speciesAdapter);
+
+        // Monitoring device options
+
+        String[] devices = {
+                "No device connected"
+        };
+
+        ArrayAdapter<String> deviceAdapter =
+                new ArrayAdapter<>(
+                        this,
+                        android.R.layout.simple_spinner_item,
+                        devices
+                );
+
+        deviceAdapter.setDropDownViewResource(
+                android.R.layout.simple_spinner_dropdown_item
+        );
+
+        deviceSpinner.setAdapter(deviceAdapter);
+
+        // Select plant photo
+
+        dialogView.findViewById(
+                R.id.addPlantPhotoContainer
+        ).setOnClickListener(v -> {
+
+            plantImagePicker.launch(
+                    new String[]{"image/*"}
+            );
+        });
+
+        // Create dialog
+
+        AlertDialog dialog =
+                new AlertDialog.Builder(this)
+
+                        .setTitle("Add New Plant")
+
+                        .setView(dialogView)
+
+                        .setNegativeButton("Cancel", null)
+
+                        .setPositiveButton("Save Plant", null)
+
+                        .create();
+
+        dialog.setOnDismissListener(d -> {
+            addPlantImage = null;
+            addPlantPhotoPlaceholder = null;
+            selectedPlantImageUri = null;
+        });
+
+        dialog.show();
+
+        dialog.getButton(
+                AlertDialog.BUTTON_POSITIVE
+        ).setTextColor(
+                Color.parseColor("#199600")
+        );
+
+        // Save new plant
+
+        dialog.getButton(
+                AlertDialog.BUTTON_POSITIVE
+        ).setOnClickListener(v -> {
+
+            String name = plantName.getText()
+                    .toString().trim();
+
+            String location = plantLocation.getText()
+                    .toString().trim();
+
+            String selectedSpecies =
+                    speciesSpinner.getSelectedItem()
+                            .toString();
+
+            String type =
+                    plantType.getCheckedRadioButtonId()
+                            == R.id.radioIndoor
+                            ? "Indoor"
+                            : "Outdoor";
+
+            // Validate inputs
+
+            if (name.isEmpty()) {
+
+                plantName.setError(
+                        "Enter plant name"
+                );
+
+                plantName.requestFocus();
+
+                return;
+            }
+
+            if (location.isEmpty()) {
+
+                plantLocation.setError(
+                        "Enter plant location"
+                );
+
+                plantLocation.requestFocus();
+
+                return;
+            }
+
+            // Default plant image
+
+            int imageResource = R.drawable.money_plant;
+
+            // Create new plant
+            // Match this constructor to your Plant.java
+
+            Plant newPlant = new Plant(
+                    name,
+                    type,
+                    imageResource,
+                    false
+            );
+
+            newPlant.setSpecies(selectedSpecies);
+
+            newPlant.setLocation(location);
+
+            newPlant.setDeviceId(null);
+
+            if (selectedPlantImageUri != null) {
+
+                newPlant.setImageUri(
+                        selectedPlantImageUri.toString()
+                );
+            }
+
+            // Add plant to the main list
+
+            allPlants.add(0, newPlant);
+
+            // Refresh plant cards
+
+            plantAdapter.updateList(
+                    new java.util.ArrayList<>(allPlants)
+            );
+
+            plantsRecyclerView.scrollToPosition(0);
+
+            dialog.dismiss();
+
+            Toast.makeText(
+                    this,
+                    "Plant added successfully!",
+                    Toast.LENGTH_SHORT
+            ).show();
+        });
+    }
+
 
 
     @Override

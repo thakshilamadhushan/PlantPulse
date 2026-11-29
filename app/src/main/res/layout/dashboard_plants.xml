@@ -150,18 +150,39 @@
 
     <!-- Plant Grid -->
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/plantsRecyclerView"
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:clipToPadding="false"
-        android:paddingBottom="12dp"
-        android:scrollbars="none"
-        app:layoutManager="androidx.recyclerview.widget.GridLayoutManager"
-        app:spanCount="2"
-        tools:listitem="@layout/item_plant"
-        tools:itemCount="6"/>
+        android:layout_weight="1">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/plantsRecyclerView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingBottom="80dp"
+            android:scrollbars="none"
+            app:layoutManager="androidx.recyclerview.widget.GridLayoutManager"
+            app:spanCount="2"
+            tools:listitem="@layout/item_plant"
+            tools:itemCount="6"/>
+
+        <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+            android:id="@+id/btnAddPlant"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|end"
+            android:layout_marginEnd="12dp"
+            android:layout_marginBottom="16dp"
+            android:text="Add Plant"
+            android:textColor="#FFFFFF"
+            android:textAllCaps="false"
+            app:icon="@drawable/ic_add"
+            app:iconTint="#FFFFFF"
+            app:backgroundTint="#199600"
+            app:elevation="4dp"/>
+
+    </FrameLayout>
 
     <!-- Empty Search Result -->
 

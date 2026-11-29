@@ -7,6 +7,10 @@ public class Plant {
     private int image;
     private boolean lowCare;
     private boolean favorite;
+    private String species;
+    private String location;
+    private String imageUri;
+    private String deviceId;
 
     public Plant() {
     }
@@ -33,6 +37,38 @@ public class Plant {
 
     public int getImage() {
         return image;
+    }
+
+    public String getSpecies() {
+        return species;
+    }
+
+    public void setSpecies(String species) {
+        this.species = species;
+    }
+
+    public String getLocation() {
+        return location;
+    }
+
+    public void setLocation(String location) {
+        this.location = location;
+    }
+
+    public String getImageUri() {
+        return imageUri;
+    }
+
+    public void setImageUri(String imageUri) {
+        this.imageUri = imageUri;
+    }
+
+    public String getDeviceId() {
+        return deviceId;
+    }
+
+    public void setDeviceId(String deviceId) {
+        this.deviceId = deviceId;
     }
 
     public boolean isLowCare() {

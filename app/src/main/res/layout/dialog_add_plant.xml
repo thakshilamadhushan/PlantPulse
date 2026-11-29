@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:scrollbars="none">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <!-- Plant Photo -->
+
+        <FrameLayout
+            android:id="@+id/addPlantPhotoContainer"
+            android:layout_width="match_parent"
+            android:layout_height="150dp"
+            android:background="@drawable/add_plant_photo_bg"
+            android:clipToOutline="true"
+            android:clickable="true"
+            android:focusable="true">
+
+            <ImageView
+                android:id="@+id/addPlantImage"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="centerCrop"
+                android:visibility="gone"
+                android:contentDescription="Selected plant photo"/>
+
+            <LinearLayout
+                android:id="@+id/addPlantPhotoPlaceholder"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <ImageView
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:src="@drawable/ic_add_photo"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Add Plant Photo"
+                    android:textColor="#199600"
+                    android:textStyle="bold"
+                    android:textSize="14sp"/>
+
+            </LinearLayout>
+
+        </FrameLayout>
+
+        <!-- Plant Name -->
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="Plant Name"
+            android:textColor="#17251C"
+            android:textStyle="bold"
+            android:textSize="14sp"/>
+
+        <EditText
+            android:id="@+id/inputPlantName"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/add_plant_input_bg"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:hint="Enter plant name"
+            android:inputType="textCapWords"
+            android:maxLines="1"
+            android:textSize="14sp"/>
+
+        <!-- Plant Species -->
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Plant Species"
+            android:textColor="#17251C"
+            android:textStyle="bold"
+            android:textSize="14sp"/>
+
+        <Spinner
+            android:id="@+id/spinnerPlantSpecies"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginTop="8dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:background="@drawable/add_plant_input_bg"/>
+
+        <!-- Plant Type -->
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Plant Type"
+            android:textColor="#17251C"
+            android:textStyle="bold"
+            android:textSize="14sp"/>
+
+        <RadioGroup
+            android:id="@+id/radioPlantType"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <RadioButton
+                android:id="@+id/radioIndoor"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:text="Indoor"
+                android:checked="true"
+                android:buttonTint="#199600"/>
+
+            <RadioButton
+                android:id="@+id/radioOutdoor"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:text="Outdoor"
+                android:buttonTint="#199600"/>
+
+        </RadioGroup>
+
+        <!-- Plant Location -->
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Location"
+            android:textColor="#17251C"
+            android:textStyle="bold"
+            android:textSize="14sp"/>
+
+        <EditText
+            android:id="@+id/inputPlantLocation"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/add_plant_input_bg"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:hint="e.g. Balcony"
+            android:inputType="textCapWords"
+            android:maxLines="1"
+            android:textSize="14sp"/>
+
+        <!-- Monitoring Device -->
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Monitoring Device (Optional)"
+            android:textColor="#17251C"
+            android:textStyle="bold"
+            android:textSize="14sp"/>
+
+        <Spinner
+            android:id="@+id/spinnerPlantDevice"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginTop="8dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:background="@drawable/add_plant_input_bg"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Connect a monitoring device later from Settings."
+            android:textColor="#758078"
+            android:textSize="12sp"/>
+
+    </LinearLayout>
+
+</ScrollView>

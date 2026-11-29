@@ -14,6 +14,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
 import java.util.List;
+import android.net.Uri;
 
 public class PlantAdapter extends
         RecyclerView.Adapter<PlantAdapter.PlantViewHolder> {
@@ -58,7 +59,39 @@ public class PlantAdapter extends
 
         holder.category.setText(plant.getCategory());
 
-        holder.image.setImageResource(plant.getImage());
+        String imageUri = plant.getImageUri();
+
+        if (imageUri != null && !imageUri.isEmpty()) {
+
+            holder.image.setImageResource(
+                    plant.getImage()
+            );
+
+            try {
+
+                holder.image.setImageURI(
+                        Uri.parse(imageUri)
+                );
+
+                if (holder.image.getDrawable() == null) {
+                    holder.image.setImageResource(
+                            plant.getImage()
+                    );
+                }
+
+            } catch (Exception e) {
+
+                holder.image.setImageResource(
+                        plant.getImage()
+                );
+            }
+
+        } else {
+
+            holder.image.setImageResource(
+                    plant.getImage()
+            );
+        }
 
         updateFavoriteIcon(holder.favorite, plant);
 
