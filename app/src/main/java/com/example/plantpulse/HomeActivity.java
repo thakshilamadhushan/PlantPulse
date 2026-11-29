@@ -44,6 +44,16 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import java.util.ArrayList;
 import java.util.List;
 
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.graphics.Color;
+import android.view.View;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.widget.SwitchCompat;
+
 public class HomeActivity extends AppCompatActivity {
 
     private static final int GREEN = 0xFF168E00;
@@ -80,6 +90,15 @@ public class HomeActivity extends AppCompatActivity {
             new ArrayList<>();
 
     private boolean showingMyPosts = false;
+    private View dashboardSettings;
+
+    private SwitchCompat notificationSwitch;
+
+    private TextView settingsUnitsValue;
+
+    private SharedPreferences settingsPreferences;
+
+    private String temperatureUnit = "°C";
 
     private final String[] tabNames = {
             "Home",
@@ -142,6 +161,11 @@ public class HomeActivity extends AppCompatActivity {
                 findViewById(R.id.dashboardCommunity);
 
         setupCommunity();
+
+        dashboardSettings =
+                findViewById(R.id.dashboardSettings);
+
+        setupSettings();
 
         // Handle status bar and navigation bar spacing
         ViewCompat.setOnApplyWindowInsetsListener(
@@ -213,11 +237,12 @@ public class HomeActivity extends AppCompatActivity {
         }
     }
 
+
     private void showTab(int index) {
 
         selectedTab = index;
 
-        // Update navigation colors
+        // Update bottom navigation colors
 
         for (int i = 0; i < tabNames.length; i++) {
 
@@ -242,33 +267,31 @@ public class HomeActivity extends AppCompatActivity {
 
         dashboardCommunity.setVisibility(View.GONE);
 
-        dashboardPlaceholder.setVisibility(View.GONE);
+        dashboardSettings.setVisibility(View.GONE);
 
         // Show selected page
 
-        if (index == 0) {
+        switch (index) {
 
-            dashboardScroll.setVisibility(View.VISIBLE);
+            case 0:
+                dashboardScroll.setVisibility(View.VISIBLE);
+                break;
 
-        } else if (index == 1) {
+            case 1:
+                dashboardHistory.setVisibility(View.VISIBLE);
+                break;
 
-            dashboardHistory.setVisibility(View.VISIBLE);
+            case 2:
+                dashboardPlants.setVisibility(View.VISIBLE);
+                break;
 
-        } else if (index == 2) {
+            case 3:
+                dashboardCommunity.setVisibility(View.VISIBLE);
+                break;
 
-            dashboardPlants.setVisibility(View.VISIBLE);
-
-        } else if (index == 3) {
-
-            dashboardCommunity.setVisibility(View.VISIBLE);
-
-        } else {
-
-            dashboardPlaceholder.setVisibility(View.VISIBLE);
-
-            dashboardPlaceholderTitle.setText(
-                    tabNames[index]
-            );
+            case 4:
+                dashboardSettings.setVisibility(View.VISIBLE);
+                break;
         }
     }
 
@@ -1069,6 +1092,382 @@ public class HomeActivity extends AppCompatActivity {
             ).show();
         });
     }
+
+
+    private void setupSettings() {
+
+        // Local settings storage
+
+        settingsPreferences = getSharedPreferences(
+                "PlantPulseSettings",
+                MODE_PRIVATE
+        );
+
+        notificationSwitch = findViewById(
+                R.id.settingsNotificationSwitch
+        );
+
+        settingsUnitsValue = findViewById(
+                R.id.settingsUnitsValue
+        );
+
+        // Load saved notification preference
+
+        boolean notificationsEnabled =
+                settingsPreferences.getBoolean(
+                        "notifications_enabled",
+                        true
+                );
+
+        notificationSwitch.setChecked(
+                notificationsEnabled
+        );
+
+        // Load saved temperature unit
+
+        temperatureUnit =
+                settingsPreferences.getString(
+                        "temperature_unit",
+                        "°C"
+                );
+
+        updateSettingsUnits();
+
+        // Notification switch
+
+        notificationSwitch.setOnCheckedChangeListener(
+                (buttonView, isChecked) -> {
+
+                    settingsPreferences.edit()
+                            .putBoolean(
+                                    "notifications_enabled",
+                                    isChecked
+                            )
+                            .apply();
+
+                    Toast.makeText(
+                            this,
+                            isChecked
+                                    ? "Notification preference enabled"
+                                    : "Notification preference disabled",
+                            Toast.LENGTH_SHORT
+                    ).show();
+                }
+        );
+
+        // Account
+
+        findViewById(R.id.settingsAccount)
+                .setOnClickListener(v ->
+                        showAccountDialog());
+
+        // My Devices
+
+        findViewById(R.id.settingsDevices)
+                .setOnClickListener(v ->
+                        showDevicesDialog());
+
+        // Units
+
+        findViewById(R.id.settingsUnits)
+                .setOnClickListener(v ->
+                        showUnitsDialog());
+
+        // Data and Sync
+
+        findViewById(R.id.settingsSync)
+                .setOnClickListener(v ->
+                        showSyncDialog());
+
+        // Help and Feedback
+
+        findViewById(R.id.settingsHelp)
+                .setOnClickListener(v ->
+                        showHelpDialog());
+
+        // About
+
+        findViewById(R.id.settingsAbout)
+                .setOnClickListener(v ->
+                        showAboutDialog());
+
+        // Log Out
+
+        findViewById(R.id.settingsLogout)
+                .setOnClickListener(v ->
+                        showLogoutDialog());
+    }
+
+    private void showAccountDialog() {
+
+        String[] options = {
+                "Edit Profile",
+                "Change Password",
+                "Account Information"
+        };
+
+        new AlertDialog.Builder(this)
+
+                .setTitle("Account")
+
+                .setItems(options, (dialog, which) -> {
+
+                    Toast.makeText(
+                            this,
+                            options[which] + " - Not implemented yet",
+                            Toast.LENGTH_SHORT
+                    ).show();
+                })
+
+                .setNegativeButton("Close", null)
+
+                .show();
+    }
+
+    private void showDevicesDialog() {
+
+        new AlertDialog.Builder(this)
+
+                .setTitle("My Devices")
+
+                .setMessage(
+                        "Manage your PlantPulse IoT devices.\n\n"
+                                + "Device connection is not configured yet."
+                )
+
+                .setPositiveButton(
+                        "Add Device",
+                        (dialog, which) -> {
+
+                            Toast.makeText(
+                                    this,
+                                    "Device pairing is not implemented yet",
+                                    Toast.LENGTH_SHORT
+                            ).show();
+                        }
+                )
+
+                .setNegativeButton("Close", null)
+
+                .show();
+    }
+
+    private void showUnitsDialog() {
+
+        String[] units = {
+                "Celsius (°C)",
+                "Fahrenheit (°F)"
+        };
+
+        int selected =
+                temperatureUnit.equals("°C") ? 0 : 1;
+
+        new AlertDialog.Builder(this)
+
+                .setTitle("Temperature Unit")
+
+                .setSingleChoiceItems(
+                        units,
+                        selected,
+                        (dialog, which) -> {
+
+                            temperatureUnit =
+                                    which == 0 ? "°C" : "°F";
+
+                            settingsPreferences.edit()
+                                    .putString(
+                                            "temperature_unit",
+                                            temperatureUnit
+                                    )
+                                    .apply();
+
+                            updateSettingsUnits();
+
+                            dialog.dismiss();
+                        }
+                )
+
+                .setNegativeButton("Cancel", null)
+
+                .show();
+    }
+
+    private void updateSettingsUnits() {
+
+        settingsUnitsValue.setText(
+                temperatureUnit + ", % (RH)"
+        );
+    }
+
+    private String formatTemperature(double celsius) {
+
+        String unit = settingsPreferences.getString(
+                "temperature_unit",
+                "°C"
+        );
+
+        double temperature = celsius;
+
+        if (unit.equals("°F")) {
+
+            temperature = (celsius * 9.0 / 5.0) + 32;
+        }
+
+        return String.format(
+                java.util.Locale.getDefault(),
+                "%.1f%s",
+                temperature,
+                unit
+        );
+    }
+
+    private void showSyncDialog() {
+
+        new AlertDialog.Builder(this)
+
+                .setTitle("Data & Sync")
+
+                .setMessage(
+                        "Synchronize your plant monitoring data "
+                                + "with the cloud.\n\n"
+                                + "Cloud synchronization is not configured."
+                )
+
+                .setPositiveButton(
+                        "Sync Now",
+                        (dialog, which) -> {
+
+                            Toast.makeText(
+                                    this,
+                                    "Connect Firebase to enable synchronization",
+                                    Toast.LENGTH_SHORT
+                            ).show();
+                        }
+                )
+
+                .setNegativeButton("Close", null)
+
+                .show();
+    }
+
+    private void showHelpDialog() {
+
+        String[] options = {
+                "How to connect a device",
+                "How to monitor plants",
+                "Frequently Asked Questions",
+                "Send Feedback"
+        };
+
+        new AlertDialog.Builder(this)
+
+                .setTitle("Help & Feedback")
+
+                .setItems(options, (dialog, which) -> {
+
+                    String message;
+
+                    switch (which) {
+
+                        case 0:
+                            message = "Open My Devices to manage "
+                                    + "your PlantPulse sensors.";
+                            break;
+
+                        case 1:
+                            message = "Open the Home and History tabs "
+                                    + "to view plant sensor readings.";
+                            break;
+
+                        case 2:
+                            message = "PlantPulse helps you monitor "
+                                    + "your plant's environmental conditions.";
+                            break;
+
+                        default:
+                            message = "Feedback submission is "
+                                    + "not configured yet.";
+                            break;
+                    }
+
+                    new AlertDialog.Builder(this)
+                            .setTitle(options[which])
+                            .setMessage(message)
+                            .setPositiveButton("OK", null)
+                            .show();
+                })
+
+                .setNegativeButton("Close", null)
+
+                .show();
+    }
+
+    private void showAboutDialog() {
+
+        new AlertDialog.Builder(this)
+
+                .setTitle("About PlantPulse")
+
+                .setIcon(R.drawable.plantpulse_logo)
+
+                .setMessage(
+                        "PlantPulse v1.0.0\n\n"
+                                + "Smart IoT Plant Monitoring System\n\n"
+                                + "Discover a smarter way to care for "
+                                + "your plants using real-time "
+                                + "environmental monitoring.\n\n"
+                                + "© 2026 PlantPulse"
+                )
+
+                .setPositiveButton("Close", null)
+
+                .show();
+    }
+
+    private void showLogoutDialog() {
+
+        AlertDialog dialog =
+                new AlertDialog.Builder(this)
+
+                        .setTitle("Log Out")
+
+                        .setMessage(
+                                "Are you sure you want to log out?"
+                        )
+
+                        .setNegativeButton("Cancel", null)
+
+                        .setPositiveButton(
+                                "Log Out",
+                                (d, which) -> {
+
+                                    // FirebaseAuth.getInstance().signOut();
+
+                                    Intent intent = new Intent(
+                                            HomeActivity.this,
+                                            LoginActivity.class
+                                    );
+
+                                    intent.setFlags(
+                                            Intent.FLAG_ACTIVITY_NEW_TASK
+                                                    | Intent.FLAG_ACTIVITY_CLEAR_TASK
+                                    );
+
+                                    startActivity(intent);
+
+                                    finish();
+                                }
+                        )
+
+                        .create();
+
+        dialog.show();
+
+        dialog.getButton(
+                AlertDialog.BUTTON_POSITIVE
+        ).setTextColor(Color.parseColor("#E60000"));
+    }
+
 
     @Override
     protected void onSaveInstanceState(Bundle outState) {

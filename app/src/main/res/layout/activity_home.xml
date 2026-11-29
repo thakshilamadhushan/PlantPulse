@@ -578,6 +578,13 @@
             android:layout_height="match_parent"
             android:visibility="gone"/>
 
+        <include
+            android:id="@+id/dashboardSettings"
+            layout="@layout/dashboard_settings"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone"/>
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

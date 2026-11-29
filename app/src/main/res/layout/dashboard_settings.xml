@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#FFFFFF"
+    android:paddingStart="18dp"
+    android:paddingEnd="18dp"
+    android:paddingTop="12dp">
+
+    <!-- PlantPulse Logo -->
+
+    <ImageView
+        android:layout_width="120dp"
+        android:layout_height="40dp"
+        android:src="@drawable/plantpulse_logo"
+        android:scaleType="fitStart"
+        android:contentDescription="PlantPulse"/>
+
+    <!-- Scrollable Settings Content -->
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="24dp"
+        android:fillViewport="true"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="20dp">
+
+            <!-- Settings Card -->
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="@drawable/settings_card_bg"
+                android:clipToOutline="true">
+
+                <!-- Account -->
+
+                <LinearLayout
+                    android:id="@+id/settingsAccount"
+                    style="@style/PlantSettingsRow">
+
+                    <ImageView
+                        style="@style/PlantSettingsIcon"
+                        android:src="@drawable/ic_account"/>
+
+                    <TextView
+                        style="@style/PlantSettingsLabel"
+                        android:text="Account"/>
+
+                    <ImageView
+                        style="@style/PlantSettingsArrow"/>
+
+                </LinearLayout>
+
+                <View style="@style/PlantSettingsDivider"/>
+
+                <!-- My Devices -->
+
+                <LinearLayout
+                    android:id="@+id/settingsDevices"
+                    style="@style/PlantSettingsRow">
+
+                    <ImageView
+                        style="@style/PlantSettingsIcon"
+                        android:src="@drawable/ic_devices"/>
+
+                    <TextView
+                        style="@style/PlantSettingsLabel"
+                        android:text="My Devices"/>
+
+                    <ImageView
+                        style="@style/PlantSettingsArrow"/>
+
+                </LinearLayout>
+
+                <View style="@style/PlantSettingsDivider"/>
+
+                <!-- Notifications -->
+
+                <LinearLayout
+                    style="@style/PlantSettingsRow"
+                    android:clickable="false"
+                    android:focusable="false"
+                    android:background="@null">
+
+                    <ImageView
+                        style="@style/PlantSettingsIcon"
+                        android:src="@drawable/ic_notification"/>
+
+                    <TextView
+                        style="@style/PlantSettingsLabel"
+                        android:text="Notifications"/>
+
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/settingsNotificationSwitch"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
+                        android:checked="true"
+                        android:contentDescription="Enable notifications"
+                        app:thumbTint="@color/settings_switch_thumb"
+                        app:trackTint="@color/settings_switch_track"/>
+
+                </LinearLayout>
+
+                <View style="@style/PlantSettingsDivider"/>
+
+                <!-- Units -->
+
+                <LinearLayout
+                    android:id="@+id/settingsUnits"
+                    style="@style/PlantSettingsRow">
+
+                    <ImageView
+                        style="@style/PlantSettingsIcon"
+                        android:src="@drawable/ic_units"/>
+
+                    <TextView
+                        style="@style/PlantSettingsLabel"
+                        android:text="Units"/>
+
+                    <TextView
+                        android:id="@+id/settingsUnitsValue"
+                        style="@style/PlantSettingsValue"
+                        android:text="°C, % (RH)"/>
+
+                    <ImageView
+                        style="@style/PlantSettingsArrow"/>
+
+                </LinearLayout>
+
+                <View style="@style/PlantSettingsDivider"/>
+
+                <!-- Data and Sync -->
+
+                <LinearLayout
+                    android:id="@+id/settingsSync"
+                    style="@style/PlantSettingsRow">
+
+                    <ImageView
+                        style="@style/PlantSettingsIcon"
+                        android:src="@drawable/ic_sync"/>
+
+                    <TextView
+                        style="@style/PlantSettingsLabel"
+                        android:text="Data &amp; Sync"/>
+
+                    <ImageView
+                        style="@style/PlantSettingsArrow"/>
+
+                </LinearLayout>
+
+                <View style="@style/PlantSettingsDivider"/>
+
+                <!-- Help and Feedback -->
+
+                <LinearLayout
+                    android:id="@+id/settingsHelp"
+                    style="@style/PlantSettingsRow">
+
+                    <ImageView
+                        style="@style/PlantSettingsIcon"
+                        android:src="@drawable/ic_help"/>
+
+                    <TextView
+                        style="@style/PlantSettingsLabel"
+                        android:text="Help &amp; Feedback"/>
+
+                    <ImageView
+                        style="@style/PlantSettingsArrow"/>
+
+                </LinearLayout>
+
+                <View style="@style/PlantSettingsDivider"/>
+
+                <!-- About -->
+
+                <LinearLayout
+                    android:id="@+id/settingsAbout"
+                    style="@style/PlantSettingsRow">
+
+                    <ImageView
+                        style="@style/PlantSettingsIcon"
+                        android:src="@drawable/ic_about"/>
+
+                    <TextView
+                        style="@style/PlantSettingsLabel"
+                        android:text="About"/>
+
+                    <TextView
+                        style="@style/PlantSettingsValue"
+                        android:text="v1.0.0"/>
+
+                    <ImageView
+                        style="@style/PlantSettingsArrow"/>
+
+                </LinearLayout>
+
+            </LinearLayout>
+
+            <!-- Log Out Button -->
+
+            <TextView
+                android:id="@+id/settingsLogout"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginStart="10dp"
+                android:layout_marginEnd="10dp"
+                android:layout_marginTop="32dp"
+                android:background="@drawable/settings_logout_bg"
+                android:gravity="center"
+                android:text="Log Out"
+                android:textColor="#E60000"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"/>
+
+        </LinearLayout>
+
+    </ScrollView>
+
+</LinearLayout>
