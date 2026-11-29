@@ -33,6 +33,17 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+import android.widget.EditText;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AlertDialog;
+import androidx.recyclerview.widget.RecyclerView;
+import androidx.recyclerview.widget.LinearLayoutManager;
+
+import java.util.ArrayList;
+import java.util.List;
+
 public class HomeActivity extends AppCompatActivity {
 
     private static final int GREEN = 0xFF168E00;
@@ -58,6 +69,17 @@ public class HomeActivity extends AppCompatActivity {
     private boolean favoritesOnly = false;
 
     private int selectedTab = 0;
+
+    private View dashboardCommunity;
+
+    private RecyclerView communityRecyclerView;
+
+    private CommunityAdapter communityAdapter;
+
+    private final List<CommunityPost> allCommunityPosts =
+            new ArrayList<>();
+
+    private boolean showingMyPosts = false;
 
     private final String[] tabNames = {
             "Home",
@@ -115,6 +137,11 @@ public class HomeActivity extends AppCompatActivity {
                 findViewById(R.id.dashboardPlants);
 
         setupPlants();
+
+        dashboardCommunity =
+                findViewById(R.id.dashboardCommunity);
+
+        setupCommunity();
 
         // Handle status bar and navigation bar spacing
         ViewCompat.setOnApplyWindowInsetsListener(
@@ -190,7 +217,7 @@ public class HomeActivity extends AppCompatActivity {
 
         selectedTab = index;
 
-        // Change bottom navigation colors
+        // Update navigation colors
 
         for (int i = 0; i < tabNames.length; i++) {
 
@@ -213,9 +240,11 @@ public class HomeActivity extends AppCompatActivity {
 
         dashboardPlants.setVisibility(View.GONE);
 
+        dashboardCommunity.setVisibility(View.GONE);
+
         dashboardPlaceholder.setVisibility(View.GONE);
 
-        // Display selected page
+        // Show selected page
 
         if (index == 0) {
 
@@ -228,6 +257,10 @@ public class HomeActivity extends AppCompatActivity {
         } else if (index == 2) {
 
             dashboardPlants.setVisibility(View.VISIBLE);
+
+        } else if (index == 3) {
+
+            dashboardCommunity.setVisibility(View.VISIBLE);
 
         } else {
 
@@ -814,6 +847,227 @@ public class HomeActivity extends AppCompatActivity {
                 .setNegativeButton("Cancel", null)
 
                 .show();
+    }
+
+    private void setupCommunity() {
+
+        communityRecyclerView =
+                findViewById(R.id.communityRecyclerView);
+
+        communityRecyclerView.setLayoutManager(
+                new LinearLayoutManager(this)
+        );
+
+        allCommunityPosts.clear();
+
+        // Sample community posts
+
+        allCommunityPosts.add(
+                new CommunityPost(
+                        "Maya Fernando",
+                        "MF",
+                        "2 hours ago",
+                        "My Calathea is growing so well! 🌱\n"
+                                + "Here are some tips that helped me...",
+                        R.drawable.community_calathea,
+                        128,
+                        14,
+                        false
+                )
+        );
+
+        allCommunityPosts.add(
+                new CommunityPost(
+                        "Noah Perera",
+                        "NP",
+                        "5 hours ago",
+                        "How often do you water Aglaonema?\n"
+                                + "Any suggestions? 🤔",
+                        R.drawable.community_aglaonema,
+                        86,
+                        7,
+                        false
+                )
+        );
+
+        // Initialize adapter
+
+        communityAdapter = new CommunityAdapter(
+                this,
+                post -> {
+
+                    allCommunityPosts.remove(post);
+
+                    filterCommunityPosts();
+                }
+        );
+
+        communityRecyclerView.setAdapter(
+                communityAdapter
+        );
+
+        // Explore tab
+
+        findViewById(R.id.communityExplore)
+                .setOnClickListener(v ->
+                        selectCommunityTab(false));
+
+        // My Posts tab
+
+        findViewById(R.id.communityMyPosts)
+                .setOnClickListener(v ->
+                        selectCommunityTab(true));
+
+        // Create post button
+
+        findViewById(R.id.communityAddPost)
+                .setOnClickListener(v ->
+                        showCreatePostDialog());
+
+        selectCommunityTab(false);
+    }
+
+    private void selectCommunityTab(
+            boolean myPosts) {
+
+        showingMyPosts = myPosts;
+
+        TextView explore =
+                findViewById(R.id.communityExplore);
+
+        TextView myPostsTab =
+                findViewById(R.id.communityMyPosts);
+
+        explore.setBackgroundResource(
+                myPosts
+                        ? R.drawable.community_unselected
+                        : R.drawable.community_selected
+        );
+
+        explore.setTextColor(
+                myPosts
+                        ? Color.parseColor("#65766B")
+                        : Color.WHITE
+        );
+
+        myPostsTab.setBackgroundResource(
+                myPosts
+                        ? R.drawable.community_selected
+                        : R.drawable.community_unselected
+        );
+
+        myPostsTab.setTextColor(
+                myPosts
+                        ? Color.WHITE
+                        : Color.parseColor("#65766B")
+        );
+
+        filterCommunityPosts();
+    }
+
+    private void filterCommunityPosts() {
+
+        List<CommunityPost> filtered =
+                new ArrayList<>();
+
+        for (CommunityPost post : allCommunityPosts) {
+
+            if (!showingMyPosts || post.myPost) {
+
+                filtered.add(post);
+            }
+        }
+
+        communityAdapter.updateList(filtered);
+
+        View emptyText =
+                findViewById(R.id.communityEmptyText);
+
+        boolean empty = filtered.isEmpty();
+
+        emptyText.setVisibility(
+                empty ? View.VISIBLE : View.GONE
+        );
+
+        communityRecyclerView.setVisibility(
+                empty ? View.GONE : View.VISIBLE
+        );
+    }
+
+    private void showCreatePostDialog() {
+
+        EditText input = new EditText(this);
+
+        input.setHint(
+                "Share something about your plants..."
+        );
+
+        input.setMinLines(4);
+
+        input.setGravity(
+                android.view.Gravity.TOP
+        );
+
+        input.setInputType(
+                android.text.InputType.TYPE_CLASS_TEXT
+                        | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
+        );
+
+        AlertDialog dialog =
+                new AlertDialog.Builder(this)
+
+                        .setTitle("Create Post")
+
+                        .setView(input)
+
+                        .setPositiveButton("Publish", null)
+
+                        .setNegativeButton("Cancel", null)
+
+                        .create();
+
+        dialog.show();
+
+        dialog.getButton(
+                AlertDialog.BUTTON_POSITIVE
+        ).setOnClickListener(v -> {
+
+            String description = input.getText()
+                    .toString().trim();
+
+            if (description.isEmpty()) {
+
+                input.setError("Write something first");
+
+                return;
+            }
+
+            CommunityPost newPost =
+                    new CommunityPost(
+                            "You",
+                            "Y",
+                            "Just now",
+                            description,
+                            0,
+                            0,
+                            0,
+                            true
+                    );
+
+            allCommunityPosts.add(0, newPost);
+
+            selectCommunityTab(true);
+
+            communityRecyclerView.scrollToPosition(0);
+
+            dialog.dismiss();
+
+            Toast.makeText(
+                    this,
+                    "Post published",
+                    Toast.LENGTH_SHORT
+            ).show();
+        });
     }
 
     @Override
