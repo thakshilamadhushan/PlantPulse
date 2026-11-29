@@ -18,6 +18,15 @@ import androidx.recyclerview.widget.RecyclerView;
 import java.util.ArrayList;
 import java.util.List;
 
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.view.WindowManager;
+
+import com.google.android.material.bottomsheet.BottomSheetDialog;
+import com.google.android.material.bottomsheet.BottomSheetBehavior;
+
 public class CommunityAdapter extends
         RecyclerView.Adapter<CommunityAdapter.PostViewHolder> {
 
@@ -73,7 +82,7 @@ public class CommunityAdapter extends
         );
 
         holder.commentCount.setText(
-                String.valueOf(post.comments)
+                String.valueOf(post.localComments.size())
         );
 
         // Display image if available
@@ -128,9 +137,15 @@ public class CommunityAdapter extends
             ).show();
         });
 
-        // Comment Button
+        // Open comments using comment icon
 
         holder.comment.setOnClickListener(v ->
+                showCommentDialog(post)
+        );
+
+        // Open comments using comment count
+
+        holder.commentCount.setOnClickListener(v ->
                 showCommentDialog(post)
         );
 
@@ -185,70 +200,234 @@ public class CommunityAdapter extends
         );
     }
 
-    private void showCommentDialog(
-            CommunityPost post) {
 
-        EditText input = new EditText(context);
+    private void showCommentDialog(CommunityPost post) {
 
-        input.setHint("Write a comment...");
+        BottomSheetDialog dialog =
+                new BottomSheetDialog(context);
 
-        StringBuilder existing = new StringBuilder();
+        View sheetView = LayoutInflater.from(context)
+                .inflate(
+                        R.layout.bottom_sheet_comments,
+                        null
+                );
 
-        for (String comment : post.localComments) {
+        dialog.setContentView(sheetView);
 
-            existing.append("You: ")
-                    .append(comment)
-                    .append("\n\n");
-        }
+        // Initialize views
 
-        AlertDialog dialog =
-                new AlertDialog.Builder(context)
+        TextView commentsTitle = sheetView.findViewById(
+                R.id.commentsTitle
+        );
 
-                        .setTitle("Comments")
+        TextView emptyText = sheetView.findViewById(
+                R.id.commentsEmptyText
+        );
 
-                        .setMessage(
-                                existing.length() == 0
-                                        ? "Add a comment to this post."
-                                        : existing.toString()
-                        )
+        LinearLayout commentsContainer =
+                sheetView.findViewById(
+                        R.id.commentsContainer
+                );
 
-                        .setView(input)
+        EditText inputComment = sheetView.findViewById(
+                R.id.inputComment
+        );
 
-                        .setPositiveButton("Send", null)
+        ScrollView scrollView = sheetView.findViewById(
+                R.id.commentsScrollView
+        );
 
-                        .setNegativeButton("Cancel", null)
+        View sendButton = sheetView.findViewById(
+                R.id.btnSendComment
+        );
 
-                        .create();
+        // Display existing comments
 
-        dialog.show();
+        renderComments(
+                post,
+                commentsContainer,
+                emptyText,
+                commentsTitle
+        );
 
-        dialog.getButton(
-                AlertDialog.BUTTON_POSITIVE
-        ).setOnClickListener(v -> {
+        // Close bottom sheet
 
-            String text = input.getText()
-                    .toString().trim();
+        sheetView.findViewById(R.id.btnCloseComments)
+                .setOnClickListener(v -> dialog.dismiss());
 
-            if (text.isEmpty()) {
+        // Send new comment
 
-                input.setError("Enter a comment");
+        sendButton.setOnClickListener(v -> {
+
+            String message = inputComment.getText()
+                    .toString()
+                    .trim();
+
+            if (message.isEmpty()) {
+
+                inputComment.setError(
+                        "Enter a comment"
+                );
+
                 return;
             }
 
-            post.localComments.add(text);
-            post.comments++;
+            // Create comment
 
-            notifyDataSetChanged();
+            CommunityComment newComment =
+                    new CommunityComment(
+                            "You",
+                            "Y",
+                            message,
+                            "Just now"
+                    );
 
-            dialog.dismiss();
+            // Add comment to selected post
 
-            Toast.makeText(
-                    context,
-                    "Comment added",
-                    Toast.LENGTH_SHORT
-            ).show();
+            post.localComments.add(newComment);
+
+            post.comments = post.localComments.size();
+
+            // Refresh comments bottom sheet
+
+            renderComments(
+                    post,
+                    commentsContainer,
+                    emptyText,
+                    commentsTitle
+            );
+
+            // Refresh community post comment count
+
+            int position = posts.indexOf(post);
+
+            if (position != -1) {
+                notifyItemChanged(position);
+            }
+
+            // Clear input
+
+            inputComment.setText("");
+
+            // Scroll to newest comment
+
+            scrollView.post(() ->
+                    scrollView.fullScroll(
+                            View.FOCUS_DOWN
+                    )
+            );
         });
+
+        // Configure bottom sheet appearance
+
+        dialog.setOnShowListener(d -> {
+
+            View bottomSheet = dialog.findViewById(
+                    com.google.android.material.R.id
+                            .design_bottom_sheet
+            );
+
+            if (bottomSheet != null) {
+
+                bottomSheet.setBackground(
+                        new ColorDrawable(
+                                Color.TRANSPARENT
+                        )
+                );
+
+                ViewGroup.LayoutParams params =
+                        bottomSheet.getLayoutParams();
+
+                params.height = (int) (
+                        context.getResources()
+                                .getDisplayMetrics()
+                                .heightPixels * 0.75
+                );
+
+                bottomSheet.setLayoutParams(params);
+
+                BottomSheetBehavior<View> behavior =
+                        BottomSheetBehavior.from(
+                                bottomSheet
+                        );
+
+                behavior.setSkipCollapsed(true);
+
+                behavior.setState(
+                        BottomSheetBehavior.STATE_EXPANDED
+                );
+            }
+        });
+
+        if (dialog.getWindow() != null) {
+
+            dialog.getWindow().setSoftInputMode(
+                    WindowManager.LayoutParams
+                            .SOFT_INPUT_ADJUST_RESIZE
+            );
+        }
+
+        dialog.show();
     }
+
+    private void renderComments(
+            CommunityPost post,
+            LinearLayout container,
+            TextView emptyText,
+            TextView title) {
+
+        container.removeAllViews();
+
+        title.setText(
+                "Comments (" + post.localComments.size() + ")"
+        );
+
+        if (post.localComments.isEmpty()) {
+
+            emptyText.setVisibility(View.VISIBLE);
+
+            return;
+        }
+
+        emptyText.setVisibility(View.GONE);
+
+        for (CommunityComment comment : post.localComments) {
+
+            View commentView = LayoutInflater.from(context)
+                    .inflate(
+                            R.layout.item_community_comment,
+                            container,
+                            false
+                    );
+
+            TextView avatar = commentView.findViewById(
+                    R.id.commentAvatar
+            );
+
+            TextView userName = commentView.findViewById(
+                    R.id.commentUserName
+            );
+
+            TextView time = commentView.findViewById(
+                    R.id.commentTime
+            );
+
+            TextView message = commentView.findViewById(
+                    R.id.commentMessage
+            );
+
+            avatar.setText(comment.initials);
+
+            userName.setText(comment.userName);
+
+            time.setText(comment.time);
+
+            message.setText(comment.message);
+
+            container.addView(commentView);
+        }
+    }
+
 
     private void showPostOptions(
             View anchor,

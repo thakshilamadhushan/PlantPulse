@@ -18,7 +18,7 @@ public class CommunityPost {
     public boolean bookmarked = false;
     public boolean myPost;
 
-    public final List<String> localComments =
+    public final List<CommunityComment> localComments =
             new ArrayList<>();
 
     public CommunityPost(

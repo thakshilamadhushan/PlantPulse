@@ -919,6 +919,62 @@ public class HomeActivity extends AppCompatActivity {
                 )
         );
 
+        // Comments for first community post
+
+        allCommunityPosts.get(0).localComments.add(
+                new CommunityComment(
+                        "Noah Perera",
+                        "NP",
+                        "Your Calathea looks amazing! 🌱",
+                        "1 hour ago"
+                )
+        );
+
+        allCommunityPosts.get(0).localComments.add(
+                new CommunityComment(
+                        "Sarah Silva",
+                        "SS",
+                        "How often do you water this plant?",
+                        "45 minutes ago"
+                )
+        );
+
+        allCommunityPosts.get(0).localComments.add(
+                new CommunityComment(
+                        "Maya Fernando",
+                        "MF",
+                        "I water it when the top layer of soil feels dry.",
+                        "20 minutes ago"
+                )
+        );
+
+        // Comments for second community post
+
+        allCommunityPosts.get(1).localComments.add(
+                new CommunityComment(
+                        "Maya Fernando",
+                        "MF",
+                        "Check the soil moisture before watering.",
+                        "2 hours ago"
+                )
+        );
+
+        allCommunityPosts.get(1).localComments.add(
+                new CommunityComment(
+                        "Sarah Silva",
+                        "SS",
+                        "Make sure the pot has good drainage.",
+                        "1 hour ago"
+                )
+        );
+
+        // Synchronize comment counts
+
+        for (CommunityPost post : allCommunityPosts) {
+
+            post.comments = post.localComments.size();
+        }
+
         // Initialize adapter
 
         communityAdapter = new CommunityAdapter(
