@@ -31,7 +31,7 @@
                     android:layout_height="40dp"
                     android:src="@drawable/plantpulse_logo"
                     android:scaleType="fitStart"
-                    android:contentDescription="PlantPulse" />
+                    android:contentDescription="@string/app_name" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -43,7 +43,7 @@
                     <TextView
                         android:layout_width="40dp"
                         android:layout_height="40dp"
-                        android:text="T"
+                        android:text="@string/user_logo"
                         android:textSize="17sp"
                         android:textColor="#111111"
                         android:textStyle="bold"
@@ -54,7 +54,9 @@
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
                         android:layout_weight="1"
-                        android:paddingStart="9dp">
+                        android:paddingStart="9dp"
+                        android:paddingEnd="5dp" >
+
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -72,7 +74,7 @@
                     <ImageView
                         android:layout_width="40dp"
                         android:layout_height="40dp"
-                        android:src="@drawable/home_bell"
+                        android:src="@drawable/ic_notification"
                         android:importantForAccessibility="yes"
                         android:scaleType="fitCenter"
                         android:id="@+id/dashboardBell"
@@ -82,7 +84,9 @@
                         android:foreground="?attr/selectableItemBackground"
                         android:background="@drawable/dashboard_mint"
                         android:padding="4dp" />
+
                 </LinearLayout>
+
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
