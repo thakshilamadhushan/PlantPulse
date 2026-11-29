@@ -17,8 +17,8 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
 import java.util.List;
+import android.net.Uri;
 
-import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -85,17 +85,43 @@ public class CommunityAdapter extends
                 String.valueOf(post.localComments.size())
         );
 
-        // Display image if available
+        // Reset recycled image view
 
-        if (post.image != 0) {
+        holder.image.setImageDrawable(null);
 
-            holder.image.setVisibility(View.VISIBLE);
+        holder.image.setVisibility(View.GONE);
+
+        // Display user-selected image
+
+        if (post.getImageUri() != null
+                && !post.getImageUri().isEmpty()) {
+
+            try {
+
+                holder.image.setImageURI(
+                        Uri.parse(post.getImageUri())
+                );
+
+                if (holder.image.getDrawable() != null) {
+
+                    holder.image.setVisibility(View.VISIBLE);
+
+                }
+
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
+
+        // Display predefined drawable image
+
+        if (holder.image.getDrawable() == null
+                && post.image != 0) {
+
             holder.image.setImageResource(post.image);
 
-        } else {
+            holder.image.setVisibility(View.VISIBLE);
 
-            holder.image.setVisibility(View.GONE);
-            holder.image.setImageDrawable(null);
         }
 
         updateLikeIcon(holder, post);

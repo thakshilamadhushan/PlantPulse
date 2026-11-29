@@ -38,14 +38,22 @@ import android.content.SharedPreferences;
 import androidx.appcompat.widget.SwitchCompat;
 
 import android.net.Uri;
+import android.widget.RadioGroup;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import android.view.WindowManager;
 import android.content.Intent;
 import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.GradientDrawable;
+import android.view.Gravity;
 import android.view.View;
-import android.widget.ArrayAdapter;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
-import android.widget.RadioGroup;
-import android.widget.Spinner;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
@@ -102,6 +110,14 @@ public class HomeActivity extends AppCompatActivity {
     private ImageView addPlantImage;
 
     private View addPlantPhotoPlaceholder;
+
+    private Uri selectedPostImageUri;
+
+    private ImageView postImagePreview;
+
+    private LinearLayout postImagePlaceholder;
+
+    private TextView btnRemovePostImage;
 
     private final String[] tabNames = {
             "Home",
@@ -1079,53 +1095,116 @@ public class HomeActivity extends AppCompatActivity {
         );
     }
 
+
+
     private void showCreatePostDialog() {
 
-        EditText input = new EditText(this);
+        selectedPostImageUri = null;
 
-        input.setHint(
-                "Share something about your plants..."
+        // Inflate XML layout
+
+        View dialogView = getLayoutInflater().inflate(
+                R.layout.dialog_create_post,
+                null
         );
 
-        input.setMinLines(4);
+        // Initialize views
 
-        input.setGravity(
-                android.view.Gravity.TOP
+        EditText input = dialogView.findViewById(
+                R.id.inputPostDescription
         );
 
-        input.setInputType(
-                android.text.InputType.TYPE_CLASS_TEXT
-                        | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
+        postImagePreview = dialogView.findViewById(
+                R.id.postImagePreview
         );
+
+        postImagePlaceholder = dialogView.findViewById(
+                R.id.postImagePlaceholder
+        );
+
+        btnRemovePostImage = dialogView.findViewById(
+                R.id.btnRemovePostImage
+        );
+
+        View imageContainer = dialogView.findViewById(
+                R.id.postImageContainer
+        );
+
+        View btnPublish = dialogView.findViewById(
+                R.id.btnPublishPost
+        );
+
+        View btnCancel = dialogView.findViewById(
+                R.id.btnCancelPost
+        );
+
+        View btnClose = dialogView.findViewById(
+                R.id.btnClosePost
+        );
+
+        // Create custom dialog
 
         AlertDialog dialog =
                 new AlertDialog.Builder(this)
-
-                        .setTitle("Create Post")
-
-                        .setView(input)
-
-                        .setPositiveButton("Publish", null)
-
-                        .setNegativeButton("Cancel", null)
-
+                        .setView(dialogView)
                         .create();
 
-        dialog.show();
+        // Open image picker
 
-        dialog.getButton(
-                AlertDialog.BUTTON_POSITIVE
-        ).setOnClickListener(v -> {
+        imageContainer.setOnClickListener(v -> {
+
+            postImagePicker.launch(
+                    new String[]{"image/*"}
+            );
+
+        });
+
+        // Remove selected photo
+
+        btnRemovePostImage.setOnClickListener(v -> {
+
+            selectedPostImageUri = null;
+
+            postImagePreview.setImageDrawable(null);
+
+            postImagePreview.setVisibility(View.GONE);
+
+            postImagePlaceholder.setVisibility(View.VISIBLE);
+
+            btnRemovePostImage.setVisibility(View.GONE);
+
+        });
+
+        // Close dialog
+
+        btnClose.setOnClickListener(v ->
+                dialog.dismiss()
+        );
+
+        btnCancel.setOnClickListener(v ->
+                dialog.dismiss()
+        );
+
+        // Publish post
+
+        btnPublish.setOnClickListener(v -> {
 
             String description = input.getText()
                     .toString().trim();
 
-            if (description.isEmpty()) {
+            // Validate input
 
-                input.setError("Write something first");
+            if (description.isEmpty()
+                    && selectedPostImageUri == null) {
+
+                input.setError(
+                        "Write something or add a photo"
+                );
 
                 return;
             }
+
+            // Create new post using existing constructor
 
             CommunityPost newPost =
                     new CommunityPost(
@@ -1139,7 +1218,21 @@ public class HomeActivity extends AppCompatActivity {
                             true
                     );
 
+            // Attach selected image
+
+            if (selectedPostImageUri != null) {
+
+                newPost.setImageUri(
+                        selectedPostImageUri.toString()
+                );
+
+            }
+
+            // Add post to community list
+
             allCommunityPosts.add(0, newPost);
+
+            // Refresh My Posts tab
 
             selectCommunityTab(true);
 
@@ -1149,12 +1242,64 @@ public class HomeActivity extends AppCompatActivity {
 
             Toast.makeText(
                     this,
-                    "Post published",
+                    "Post published successfully!",
                     Toast.LENGTH_SHORT
             ).show();
+
         });
+
+        // Clear references after closing
+
+        dialog.setOnDismissListener(d -> {
+
+            selectedPostImageUri = null;
+
+            postImagePreview = null;
+
+            postImagePlaceholder = null;
+
+            btnRemovePostImage = null;
+
+        });
+
+        // Show dialog
+
+        dialog.show();
+
+        // Customize dialog window
+
+        if (dialog.getWindow() != null) {
+
+            dialog.getWindow().setBackgroundDrawable(
+                    new ColorDrawable(Color.TRANSPARENT)
+            );
+
+            dialog.getWindow().setLayout(
+                    (int) (
+                            getResources()
+                                    .getDisplayMetrics()
+                                    .widthPixels * 0.92
+                    ),
+                    WindowManager.LayoutParams.WRAP_CONTENT
+            );
+
+            dialog.getWindow().setSoftInputMode(
+                    WindowManager.LayoutParams
+                            .SOFT_INPUT_ADJUST_RESIZE
+                            | WindowManager.LayoutParams
+                            .SOFT_INPUT_STATE_ALWAYS_HIDDEN
+            );
+        }
     }
 
+
+    private int postDp(float value) {
+
+        return Math.round(
+                value * getResources()
+                        .getDisplayMetrics().density
+        );
+    }
 
     private void setupSettings() {
 
@@ -1570,7 +1715,6 @@ public class HomeActivity extends AppCompatActivity {
             }
     );
 
-
     private void showAddPlantDialog() {
 
         selectedPlantImageUri = null;
@@ -1788,7 +1932,38 @@ public class HomeActivity extends AppCompatActivity {
         });
     }
 
+    private final ActivityResultLauncher<String[]>
+            postImagePicker = registerForActivityResult(
 
+            new ActivityResultContracts.OpenDocument(),
+
+            uri -> {
+
+                if (uri == null || postImagePreview == null) {
+                    return;
+                }
+
+                selectedPostImageUri = uri;
+
+                try {
+                    getContentResolver()
+                            .takePersistableUriPermission(
+                                    uri,
+                                    Intent.FLAG_GRANT_READ_URI_PERMISSION
+                            );
+                } catch (SecurityException e) {
+                    e.printStackTrace();
+                }
+
+                postImagePreview.setImageURI(uri);
+
+                postImagePreview.setVisibility(View.VISIBLE);
+
+                postImagePlaceholder.setVisibility(View.GONE);
+
+                btnRemovePostImage.setVisibility(View.VISIBLE);
+            }
+    );
 
     @Override
     protected void onSaveInstanceState(Bundle outState) {

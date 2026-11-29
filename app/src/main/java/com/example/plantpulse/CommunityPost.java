@@ -18,6 +18,8 @@ public class CommunityPost {
     public boolean bookmarked = false;
     public boolean myPost;
 
+    private String imageUri;
+
     public final List<CommunityComment> localComments =
             new ArrayList<>();
 
@@ -39,5 +41,13 @@ public class CommunityPost {
         this.likes = likes;
         this.comments = comments;
         this.myPost = myPost;
+    }
+
+    public String getImageUri() {
+        return imageUri;
+    }
+
+    public void setImageUri(String imageUri) {
+        this.imageUri = imageUri;
     }
 }
