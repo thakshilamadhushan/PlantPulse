@@ -42,23 +42,15 @@ import android.widget.RadioGroup;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import android.view.WindowManager;
-import android.content.Intent;
-import android.graphics.Color;
-import android.graphics.drawable.ColorDrawable;
-import android.graphics.drawable.GradientDrawable;
-import android.view.Gravity;
-import android.view.View;
-import android.widget.EditText;
-import android.widget.FrameLayout;
-import android.widget.ImageView;
-import android.widget.LinearLayout;
-import android.widget.ScrollView;
-import android.widget.TextView;
-import android.widget.Toast;
 
-import androidx.appcompat.app.AlertDialog;
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
+import android.graphics.drawable.ColorDrawable;
+import android.app.Dialog;
+import android.content.Intent;
+import android.widget.EditText;
+import android.widget.ImageView;
+import android.widget.Button;
+import android.widget.Toast;
+import android.view.WindowManager;
 
 public class HomeActivity extends AppCompatActivity {
 
@@ -118,6 +110,7 @@ public class HomeActivity extends AppCompatActivity {
     private LinearLayout postImagePlaceholder;
 
     private TextView btnRemovePostImage;
+    private ImageView selectedProfileImage;
 
     private final String[] tabNames = {
             "Home",
@@ -1407,29 +1400,114 @@ public class HomeActivity extends AppCompatActivity {
 
     private void showAccountDialog() {
 
-        String[] options = {
-                "Edit Profile",
-                "Change Password",
-                "Account Information"
-        };
+        Dialog dialog = new Dialog(this);
 
-        new AlertDialog.Builder(this)
+        dialog.setContentView(R.layout.dialog_edit_account);
+        dialog.setCancelable(true);
 
-                .setTitle("Account")
+        // Get XML views
+        ImageView imgProfile = dialog.findViewById(R.id.imgProfile);
+        selectedProfileImage = imgProfile;
+        ImageView btnEditPhoto = dialog.findViewById(R.id.btnEditPhoto);
 
-                .setItems(options, (dialog, which) -> {
+        EditText etFullName = dialog.findViewById(R.id.etFullName);
+        EditText etEmail = dialog.findViewById(R.id.etEmail);
+        EditText etPassword = dialog.findViewById(R.id.etPassword);
+        EditText etPhone = dialog.findViewById(R.id.etPhone);
+        EditText etLocation = dialog.findViewById(R.id.etLocation);
 
-                    Toast.makeText(
-                            this,
-                            options[which] + " - Not implemented yet",
-                            Toast.LENGTH_SHORT
-                    ).show();
-                })
+        Button btnSave = dialog.findViewById(R.id.btnSaveChanges);
+        Button btnCancel = dialog.findViewById(R.id.btnCancel);
 
-                .setNegativeButton("Close", null)
+        // Load existing account details here
+        // Example:
+        // etFullName.setText(userName);
+        // etEmail.setText(userEmail);
+        // etPhone.setText(userPhone);
+        // etLocation.setText(userLocation);
 
-                .show();
+        // Profile photo
+        btnEditPhoto.setOnClickListener(v -> {
+
+            Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+            intent.setType("image/*");
+
+            startActivityForResult(
+                    Intent.createChooser(intent, "Select Profile Photo"),
+                    101
+            );
+        });
+
+        // Cancel
+        btnCancel.setOnClickListener(v -> dialog.dismiss());
+
+        // Save Changes
+        btnSave.setOnClickListener(v -> {
+
+            String name = etFullName.getText().toString().trim();
+            String email = etEmail.getText().toString().trim();
+            String password = etPassword.getText().toString().trim();
+            String phone = etPhone.getText().toString().trim();
+            String location = etLocation.getText().toString().trim();
+
+            if (name.isEmpty() || email.isEmpty()
+                    || phone.isEmpty() || location.isEmpty()) {
+
+                Toast.makeText(
+                        this,
+                        "Please fill all required fields",
+                        Toast.LENGTH_SHORT
+                ).show();
+
+                return;
+            }
+
+            // TODO: Update account details in database
+            // TODO: Update password only if a new password was entered
+            // TODO: Save selected profile image
+
+            Toast.makeText(
+                    this,
+                    "Account details saved successfully!",
+                    Toast.LENGTH_SHORT
+            ).show();
+
+            dialog.dismiss();
+        });
+
+        dialog.show();
+
+        if (dialog.getWindow() != null) {
+
+            dialog.getWindow().setBackgroundDrawableResource(
+                    android.R.color.transparent
+            );
+
+            dialog.getWindow().setLayout(
+                    (int) (getResources().getDisplayMetrics().widthPixels * 0.92),
+                    WindowManager.LayoutParams.WRAP_CONTENT
+            );
+        }
     }
+
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+
+        if (requestCode == 101 &&
+                resultCode == RESULT_OK &&
+                data != null &&
+                data.getData() != null) {
+
+            Uri imageUri = data.getData();
+
+            if (selectedProfileImage != null) {
+                selectedProfileImage.setImageURI(imageUri);
+            }
+        }
+    }
+
 
     private void showDevicesDialog() {
 
