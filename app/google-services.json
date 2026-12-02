@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "40476195092",
+    "project_id": "plantpulse-bbfa1",
+    "storage_bucket": "plantpulse-bbfa1.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:40476195092:android:57f2c453d4253a7b6dea01",
+        "android_client_info": {
+          "package_name": "com.example.plantpulse"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDPDG-GPSSpFSCnuakHjnUKiWTFUMvs-1Y"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
