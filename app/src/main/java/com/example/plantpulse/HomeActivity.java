@@ -46,6 +46,7 @@ import android.view.WindowManager;
 import android.graphics.drawable.ColorDrawable;
 import android.app.Dialog;
 import android.widget.Button;
+import android.text.InputType;
 
 public class HomeActivity extends AppCompatActivity {
 
@@ -106,6 +107,11 @@ public class HomeActivity extends AppCompatActivity {
 
     private TextView btnRemovePostImage;
     private ImageView selectedProfileImage;
+    private ImageView profileImageView;
+    private ImageView dashboardProfileImageView;
+    private SharedPreferences profilePrefs;
+
+    private ActivityResultLauncher<String[]> profileImagePicker;
 
     private final String[] tabNames = {
             "Home",
@@ -151,6 +157,50 @@ public class HomeActivity extends AppCompatActivity {
 
         // Load the actual XML layout
         setContentView(R.layout.activity_home);
+
+        profilePrefs = getSharedPreferences(
+                "PlantPulseUser",
+                MODE_PRIVATE
+        );
+
+        profileImagePicker = registerForActivityResult(
+                new ActivityResultContracts.OpenDocument(),
+                uri -> {
+
+                    if (uri != null) {
+
+                        try {
+                            getContentResolver().takePersistableUriPermission(
+                                    uri,
+                                    Intent.FLAG_GRANT_READ_URI_PERMISSION
+                            );
+
+                            // Save selected image URI
+                            profilePrefs.edit()
+                                    .putString("profileImageUri", uri.toString())
+                                    .apply();
+
+                            // Update profile image
+                            if (profileImageView != null) {
+                                profileImageView.setImageURI(uri);
+                            }
+
+                            Toast.makeText(
+                                    this,
+                                    "Profile photo updated!",
+                                    Toast.LENGTH_SHORT
+                            ).show();
+
+                        } catch (Exception e) {
+                            Toast.makeText(
+                                    this,
+                                    "Unable to update profile photo",
+                                    Toast.LENGTH_SHORT
+                            ).show();
+                        }
+                    }
+                }
+        );
 
         View root = findViewById(R.id.dashboardRoot);
 
@@ -1353,7 +1403,7 @@ public class HomeActivity extends AppCompatActivity {
 
         findViewById(R.id.settingsAccount)
                 .setOnClickListener(v ->
-                        showAccountDialog());
+                        showProfileDialog());
 
         // My Devices
 
@@ -1392,87 +1442,114 @@ public class HomeActivity extends AppCompatActivity {
                         showLogoutDialog());
     }
 
-    private void showAccountDialog() {
+    private void showProfileDialog() {
 
         Dialog dialog = new Dialog(this);
-
         dialog.setContentView(R.layout.dialog_edit_account);
         dialog.setCancelable(true);
 
-        // Get XML views
-        ImageView imgProfile = dialog.findViewById(R.id.imgProfile);
-        selectedProfileImage = imgProfile;
-        ImageView btnEditPhoto = dialog.findViewById(R.id.btnEditPhoto);
+        // Load locally saved profile details
+        SharedPreferences prefs = getSharedPreferences(
+                "PlantPulseUser", MODE_PRIVATE
+        );
 
-        EditText etFullName = dialog.findViewById(R.id.etFullName);
-        EditText etEmail = dialog.findViewById(R.id.etEmail);
-        EditText etPassword = dialog.findViewById(R.id.etPassword);
-        EditText etPhone = dialog.findViewById(R.id.etPhone);
-        EditText etLocation = dialog.findViewById(R.id.etLocation);
+        String name = prefs.getString("name", "Your Name");
+        String email = prefs.getString("email", "your@email.com");
+        String phone = prefs.getString("phone", "Not added");
+        String location = prefs.getString("location", "Not added");
 
-        Button btnSave = dialog.findViewById(R.id.btnSaveChanges);
-        Button btnCancel = dialog.findViewById(R.id.btnCancel);
+        // Profile views
+        TextView tvName = dialog.findViewById(R.id.tvProfileName);
+        TextView tvHeaderEmail = dialog.findViewById(R.id.tvProfileEmail);
 
-        // Load existing account details here
-        // Example:
-        // etFullName.setText(userName);
-        // etEmail.setText(userEmail);
-        // etPhone.setText(userPhone);
-        // etLocation.setText(userLocation);
+        TextView tvFullName = dialog.findViewById(R.id.tvFullName);
+        TextView tvEmail = dialog.findViewById(R.id.tvEmail);
+        TextView tvPhone = dialog.findViewById(R.id.tvPhone);
+        TextView tvLocation = dialog.findViewById(R.id.tvLocation);
 
-        // Profile photo
-        btnEditPhoto.setOnClickListener(v -> {
+        // Display current details
+        tvName.setText(name);
+        tvHeaderEmail.setText(email);
 
-            Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
-            intent.setType("image/*");
+        tvFullName.setText(name);
+        tvEmail.setText(email);
+        tvPhone.setText(phone);
+        tvLocation.setText(location);
 
-            startActivityForResult(
-                    Intent.createChooser(intent, "Select Profile Photo"),
-                    101
-            );
-        });
+        // Edit Full Name
+        dialog.findViewById(R.id.btnEditName).setOnClickListener(v ->
+                showEditValueDialog(
+                        "Edit Full Name",
+                        name,
+                        "Enter your full name",
+                        "name",
+                        tvFullName,
+                        tvName,
+                        prefs,
+                        InputType.TYPE_CLASS_TEXT |
+                                InputType.TYPE_TEXT_FLAG_CAP_WORDS
+                )
+        );
 
-        // Cancel
-        btnCancel.setOnClickListener(v -> dialog.dismiss());
+        // Edit Email
+        dialog.findViewById(R.id.btnEditEmail).setOnClickListener(v ->
+                showEditValueDialog(
+                        "Edit Email Address",
+                        email,
+                        "Enter your email",
+                        "email",
+                        tvEmail,
+                        tvHeaderEmail,
+                        prefs,
+                        InputType.TYPE_CLASS_TEXT |
+                                InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
+                )
+        );
 
-        // Save Changes
-        btnSave.setOnClickListener(v -> {
+        // Edit Phone
+        dialog.findViewById(R.id.btnEditPhone).setOnClickListener(v ->
+                showEditValueDialog(
+                        "Edit Phone Number",
+                        phone,
+                        "Enter your phone number",
+                        "phone",
+                        tvPhone,
+                        null,
+                        prefs,
+                        InputType.TYPE_CLASS_PHONE
+                )
+        );
 
-            String name = etFullName.getText().toString().trim();
-            String email = etEmail.getText().toString().trim();
-            String password = etPassword.getText().toString().trim();
-            String phone = etPhone.getText().toString().trim();
-            String location = etLocation.getText().toString().trim();
+        // Edit Location
+        dialog.findViewById(R.id.btnEditLocation).setOnClickListener(v ->
+                showEditValueDialog(
+                        "Edit Location",
+                        location,
+                        "Enter your location",
+                        "location",
+                        tvLocation,
+                        null,
+                        prefs,
+                        InputType.TYPE_CLASS_TEXT |
+                                InputType.TYPE_TEXT_FLAG_CAP_WORDS
+                )
+        );
 
-            if (name.isEmpty() || email.isEmpty()
-                    || phone.isEmpty() || location.isEmpty()) {
+        // Change Password
+        dialog.findViewById(R.id.btnChangePassword)
+                .setOnClickListener(v -> showChangePasswordDialog(email));
 
-                Toast.makeText(
-                        this,
-                        "Please fill all required fields",
-                        Toast.LENGTH_SHORT
-                ).show();
+        // Forgot Password
+        dialog.findViewById(R.id.btnForgotPassword)
+                .setOnClickListener(v -> sendPasswordReset(email));
 
-                return;
-            }
-
-            // TODO: Update account details in database
-            // TODO: Update password only if a new password was entered
-            // TODO: Save selected profile image
-
-            Toast.makeText(
-                    this,
-                    "Account details saved successfully!",
-                    Toast.LENGTH_SHORT
-            ).show();
-
-            dialog.dismiss();
-        });
+        // Close
+        dialog.findViewById(R.id.btnCloseProfile)
+                .setOnClickListener(v -> dialog.dismiss());
 
         dialog.show();
 
         if (dialog.getWindow() != null) {
-
             dialog.getWindow().setBackgroundDrawableResource(
                     android.R.color.transparent
             );
@@ -1484,6 +1561,188 @@ public class HomeActivity extends AppCompatActivity {
         }
     }
 
+    private void showEditValueDialog(
+            String title,
+            String currentValue,
+            String hint,
+            String key,
+            TextView displayView,
+            TextView headerView,
+            SharedPreferences prefs,
+            int inputType) {
+
+        Dialog editDialog = new Dialog(this);
+
+        editDialog.setContentView(R.layout.dialog_edit_value);
+        editDialog.setCancelable(true);
+
+        TextView tvTitle = editDialog.findViewById(R.id.tvEditTitle);
+        EditText etValue = editDialog.findViewById(R.id.etEditValue);
+
+        tvTitle.setText(title);
+        etValue.setHint(hint);
+        etValue.setInputType(inputType);
+
+        if (!currentValue.equals("Not added")) {
+            etValue.setText(currentValue);
+            etValue.setSelection(etValue.getText().length());
+        }
+
+        editDialog.findViewById(R.id.btnEditCancel)
+                .setOnClickListener(v -> editDialog.dismiss());
+
+        editDialog.findViewById(R.id.btnEditSave)
+                .setOnClickListener(v -> {
+
+                    String newValue = etValue.getText()
+                            .toString().trim();
+
+                    if (newValue.isEmpty()) {
+                        etValue.setError("This field is required");
+                        return;
+                    }
+
+                    if (key.equals("email") &&
+                            !android.util.Patterns.EMAIL_ADDRESS
+                                    .matcher(newValue).matches()) {
+
+                        etValue.setError("Enter a valid email address");
+                        return;
+                    }
+
+                    // Save profile information locally
+                    prefs.edit()
+                            .putString(key, newValue)
+                            .apply();
+
+                    displayView.setText(newValue);
+
+                    if (headerView != null) {
+                        headerView.setText(newValue);
+                    }
+
+                    Toast.makeText(
+                            this,
+                            "Updated successfully",
+                            Toast.LENGTH_SHORT
+                    ).show();
+
+                    editDialog.dismiss();
+                });
+
+        editDialog.show();
+
+        if (editDialog.getWindow() != null) {
+            editDialog.getWindow().setBackgroundDrawableResource(
+                    android.R.color.transparent
+            );
+
+            editDialog.getWindow().setLayout(
+                    (int) (getResources().getDisplayMetrics().widthPixels * 0.88),
+                    WindowManager.LayoutParams.WRAP_CONTENT
+            );
+        }
+    }
+
+
+    private void showChangePasswordDialog(String email) {
+
+        Dialog dialog = new Dialog(this);
+
+        dialog.setContentView(R.layout.dialog_change_password);
+        dialog.setCancelable(true);
+
+        EditText etOld = dialog.findViewById(R.id.etOldPassword);
+        EditText etNew = dialog.findViewById(R.id.etNewPassword);
+        EditText etConfirm = dialog.findViewById(R.id.etConfirmPassword);
+
+        dialog.findViewById(R.id.btnPasswordCancel)
+                .setOnClickListener(v -> dialog.dismiss());
+
+        dialog.findViewById(R.id.btnPasswordForgot)
+                .setOnClickListener(v -> {
+                    dialog.dismiss();
+                    sendPasswordReset(email);
+                });
+
+        dialog.findViewById(R.id.btnPasswordSave)
+                .setOnClickListener(v -> {
+
+                    String oldPassword = etOld.getText().toString();
+                    String newPassword = etNew.getText().toString();
+                    String confirmPassword = etConfirm.getText().toString();
+
+                    if (oldPassword.isEmpty() ||
+                            newPassword.isEmpty() ||
+                            confirmPassword.isEmpty()) {
+
+                        Toast.makeText(this,
+                                "Please fill all password fields",
+                                Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+
+                    if (newPassword.length() < 8) {
+                        etNew.setError(
+                                "Password must contain at least 8 characters"
+                        );
+                        return;
+                    }
+
+                    if (!newPassword.equals(confirmPassword)) {
+                        etConfirm.setError("Passwords do not match");
+                        return;
+                    }
+
+                    // TODO:
+                    // 1. Verify old password with your authentication provider.
+                    // 2. Update password securely on the server.
+                    // 3. Never save passwords in SharedPreferences.
+
+                    Toast.makeText(
+                            this,
+                            "Connect your authentication system to update password",
+                            Toast.LENGTH_LONG
+                    ).show();
+                });
+
+        dialog.show();
+
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawableResource(
+                    android.R.color.transparent
+            );
+
+            dialog.getWindow().setLayout(
+                    (int) (getResources().getDisplayMetrics().widthPixels * 0.90),
+                    WindowManager.LayoutParams.WRAP_CONTENT
+            );
+        }
+    }
+
+    private void sendPasswordReset(String email) {
+
+        if (email == null || email.isEmpty() ||
+                email.equals("your@email.com")) {
+
+            Toast.makeText(
+                    this,
+                    "Please add a valid email address",
+                    Toast.LENGTH_SHORT
+            ).show();
+
+            return;
+        }
+
+        // TODO: Connect Firebase Auth or your backend
+        // to send a password reset email.
+
+        Toast.makeText(
+                this,
+                "Password reset service is not configured yet",
+                Toast.LENGTH_LONG
+        ).show();
+    }
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
