@@ -45,12 +45,7 @@ import android.view.WindowManager;
 
 import android.graphics.drawable.ColorDrawable;
 import android.app.Dialog;
-import android.content.Intent;
-import android.widget.EditText;
-import android.widget.ImageView;
 import android.widget.Button;
-import android.widget.Toast;
-import android.view.WindowManager;
 
 public class HomeActivity extends AppCompatActivity {
 
@@ -1089,7 +1084,6 @@ public class HomeActivity extends AppCompatActivity {
     }
 
 
-
     private void showCreatePostDialog() {
 
         selectedPostImageUri = null;
@@ -1508,33 +1502,83 @@ public class HomeActivity extends AppCompatActivity {
         }
     }
 
-
     private void showDevicesDialog() {
 
-        new AlertDialog.Builder(this)
+        Dialog dialog = new Dialog(this);
 
-                .setTitle("My Devices")
+        dialog.setContentView(R.layout.dialog_my_devices);
+        dialog.setCancelable(true);
 
-                .setMessage(
-                        "Manage your PlantPulse IoT devices.\n\n"
-                                + "Device connection is not configured yet."
-                )
+        EditText etDeviceId = dialog.findViewById(R.id.etDeviceId);
 
-                .setPositiveButton(
-                        "Add Device",
-                        (dialog, which) -> {
+        Button btnAddDevice = dialog.findViewById(R.id.btnAddDevice);
+        Button btnClose = dialog.findViewById(R.id.btnCloseDevices);
 
-                            Toast.makeText(
-                                    this,
-                                    "Device pairing is not implemented yet",
-                                    Toast.LENGTH_SHORT
-                            ).show();
-                        }
-                )
+        LinearLayout btnBluetooth = dialog.findViewById(R.id.btnBluetoothScan);
+        LinearLayout btnWifi = dialog.findViewById(R.id.btnWifiConnect);
 
-                .setNegativeButton("Close", null)
+        // Bluetooth connection
+        btnBluetooth.setOnClickListener(v -> {
 
-                .show();
+            Toast.makeText(
+                    this,
+                    "Bluetooth device scanning will start here",
+                    Toast.LENGTH_SHORT
+            ).show();
+
+            // TODO: Implement ESP32 BLE scanning
+        });
+
+        // Wi-Fi connection
+        btnWifi.setOnClickListener(v -> {
+
+            Toast.makeText(
+                    this,
+                    "Wi-Fi device setup will start here",
+                    Toast.LENGTH_SHORT
+            ).show();
+
+            // TODO: Implement ESP32 Wi-Fi setup
+        });
+
+        // Add using Device ID
+        btnAddDevice.setOnClickListener(v -> {
+
+            String deviceId = etDeviceId.getText().toString().trim();
+
+            if (deviceId.isEmpty()) {
+
+                etDeviceId.setError("Enter Device ID");
+                return;
+            }
+
+            Toast.makeText(
+                    this,
+                    "Device ID: " + deviceId,
+                    Toast.LENGTH_SHORT
+            ).show();
+
+            // TODO: Verify Device ID and register device
+
+        });
+
+        // Close
+        btnClose.setOnClickListener(v -> dialog.dismiss());
+
+        dialog.show();
+
+        if (dialog.getWindow() != null) {
+
+            dialog.getWindow().setBackgroundDrawableResource(
+                    android.R.color.transparent
+            );
+
+            dialog.getWindow().setLayout(
+                    (int) (getResources().getDisplayMetrics().widthPixels * 0.92),
+                    WindowManager.LayoutParams.WRAP_CONTENT
+            );
+
+        }
     }
 
     private void showUnitsDialog() {
