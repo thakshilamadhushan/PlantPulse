@@ -8,6 +8,7 @@ import android.view.View;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
+import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -2270,7 +2271,6 @@ public class HomeActivity extends AppCompatActivity {
         });
     }
 
-
     private void showHelpDialog() {
 
         String[] options = {
@@ -2467,6 +2467,10 @@ public class HomeActivity extends AppCompatActivity {
                 R.id.addPlantPhotoPlaceholder
         );
 
+        Switch lowCareSwitch = dialogView.findViewById(
+                R.id.switchLowCare
+        );
+
         // Plant species options
         String[] species = {
                 "Money Plant",
@@ -2567,6 +2571,8 @@ public class HomeActivity extends AppCompatActivity {
                     ? "Indoor"
                     : "Outdoor";
 
+            boolean lowCare = lowCareSwitch.isChecked();
+
             // Validate plant name
             if (name.isEmpty()) {
 
@@ -2608,6 +2614,7 @@ public class HomeActivity extends AppCompatActivity {
 
             newPlant.setSpecies(selectedSpecies);
             newPlant.setLocation(location);
+            newPlant.setLowCare(lowCare);
 
             // Save selected monitoring device
             newPlant.setDeviceId(
