@@ -31,6 +31,7 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.appcompat.app.AlertDialog;
 
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -166,6 +167,8 @@ public class HomeActivity extends AppCompatActivity {
 
         // Load the actual XML layout
         setContentView(R.layout.activity_home);
+
+        updateGreeting();
 
         profilePrefs = getSharedPreferences(
                 "PlantPulseUser",
@@ -395,6 +398,45 @@ public class HomeActivity extends AppCompatActivity {
                         Toast.LENGTH_SHORT
                 ).show()
         );
+    }
+    private void updateGreeting() {
+
+        // Get logged-in user's name
+        SharedPreferences prefs = getSharedPreferences(
+                "PlantPulseUser",
+                MODE_PRIVATE
+        );
+
+        String userName = prefs.getString("name", "User");
+
+        // Get current hour
+        Calendar calendar = Calendar.getInstance();
+        int hour = calendar.get(Calendar.HOUR_OF_DAY);
+
+        // Set greeting according to time
+        String greeting;
+
+        if (hour >= 5 && hour < 12) {
+            greeting = "Good Morning";
+        }
+        else if (hour >= 12 && hour < 17) {
+            greeting = "Good Afternoon";
+        }
+        else if (hour >= 17 && hour < 21) {
+            greeting = "Good Evening";
+        }
+        else {
+            greeting = "Good Night";
+        }
+
+        // Connect TextViews
+        TextView tvGreetingName = findViewById(R.id.tvGreetingName);
+        TextView tvPlantMessage = findViewById(R.id.tvPlantMessage);
+
+        // Display greeting and username
+        tvGreetingName.setText(greeting + ", " + userName);
+
+        tvPlantMessage.setText("Your plants look good today!");
     }
 
     private void setupHistory() {

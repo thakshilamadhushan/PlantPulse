@@ -55,21 +55,25 @@
                         android:orientation="vertical"
                         android:layout_weight="1"
                         android:paddingStart="9dp"
-                        android:paddingEnd="5dp" >
+                        android:paddingEnd="5dp">
 
                         <TextView
+                            android:id="@+id/tvGreetingName"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Morning, Thakshila"
+                            android:text="Good Morning, User"
                             android:textSize="12sp"
                             android:textColor="#111111" />
+
                         <TextView
+                            android:id="@+id/tvPlantMessage"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="plants looks good Today"
+                            android:text="Your plants look good today!"
                             android:textSize="14sp"
                             android:textColor="#111111"
                             android:textStyle="bold" />
+
                     </LinearLayout>
                     <ImageView
                         android:layout_width="40dp"
