@@ -49,6 +49,8 @@ import android.graphics.drawable.ColorDrawable;
 import android.app.Dialog;
 import android.widget.Button;
 
+import com.google.firebase.auth.AuthCredential;
+import com.google.firebase.auth.EmailAuthProvider;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -1786,80 +1788,154 @@ public class HomeActivity extends AppCompatActivity {
     }
 
 
+
     private void showChangePasswordDialog(String email) {
 
-        Dialog dialog = new Dialog(this);
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
 
-        dialog.setContentView(R.layout.dialog_change_password);
-        dialog.setCancelable(true);
+        if (user == null || email == null || email.isEmpty()) {
+            Toast.makeText(this,
+                    "Please log in again",
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
 
-        EditText etOld = dialog.findViewById(R.id.etOldPassword);
-        EditText etNew = dialog.findViewById(R.id.etNewPassword);
-        EditText etConfirm = dialog.findViewById(R.id.etConfirmPassword);
+        // Create input fields
+        EditText currentPassword = new EditText(this);
+        currentPassword.setHint("Current password");
+        currentPassword.setInputType(
+                InputType.TYPE_CLASS_TEXT |
+                        InputType.TYPE_TEXT_VARIATION_PASSWORD);
 
-        dialog.findViewById(R.id.btnPasswordCancel)
-                .setOnClickListener(v -> dialog.dismiss());
+        EditText newPassword = new EditText(this);
+        newPassword.setHint("New password");
+        newPassword.setInputType(
+                InputType.TYPE_CLASS_TEXT |
+                        InputType.TYPE_TEXT_VARIATION_PASSWORD);
 
-        dialog.findViewById(R.id.btnPasswordForgot)
-                .setOnClickListener(v -> {
-                    dialog.dismiss();
-                    sendPasswordReset(email);
-                });
+        EditText confirmPassword = new EditText(this);
+        confirmPassword.setHint("Confirm new password");
+        confirmPassword.setInputType(
+                InputType.TYPE_CLASS_TEXT |
+                        InputType.TYPE_TEXT_VARIATION_PASSWORD);
 
-        dialog.findViewById(R.id.btnPasswordSave)
-                .setOnClickListener(v -> {
+        // Layout
+        LinearLayout layout = new LinearLayout(this);
+        layout.setOrientation(LinearLayout.VERTICAL);
 
-                    String oldPassword = etOld.getText().toString();
-                    String newPassword = etNew.getText().toString();
-                    String confirmPassword = etConfirm.getText().toString();
+        int padding = (int) (20 * getResources()
+                .getDisplayMetrics().density);
 
-                    if (oldPassword.isEmpty() ||
-                            newPassword.isEmpty() ||
-                            confirmPassword.isEmpty()) {
+        layout.setPadding(padding, padding, padding, 0);
 
-                        Toast.makeText(this,
-                                "Please fill all password fields",
-                                Toast.LENGTH_SHORT).show();
-                        return;
-                    }
+        layout.addView(currentPassword);
+        layout.addView(newPassword);
 
-                    if (newPassword.length() < 6) {
-                        etNew.setError(
-                                "Password must contain at least 6 characters"
-                        );
-                        return;
-                    }
+        layout.addView(confirmPassword);
 
-                    if (!newPassword.equals(confirmPassword)) {
-                        etConfirm.setError("Passwords do not match");
-                        return;
-                    }
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle("Change Password")
+                .setMessage("Enter your current password and choose a new one.")
+                .setView(layout)
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Update Password", null)
+                .create();
 
-                    // TODO:
-                    // 1. Verify old password with your authentication provider.
-                    // 2. Update password securely on the server.
-                    // 3. Never save passwords in SharedPreferences.
+        dialog.setOnShowListener(d -> {
 
-                    Toast.makeText(
-                            this,
-                            "Connect your authentication system to update password",
-                            Toast.LENGTH_LONG
-                    ).show();
-                });
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                    .setOnClickListener(v -> {
+
+                        String oldPass = currentPassword.getText()
+                                .toString();
+
+                        String newPass = newPassword.getText()
+                                .toString();
+
+                        String confirmPass = confirmPassword.getText()
+                                .toString();
+
+                        // Validate current password
+                        if (oldPass.isEmpty()) {
+                            currentPassword.setError(
+                                    "Enter your current password");
+                            currentPassword.requestFocus();
+                            return;
+                        }
+
+                        // Validate new password
+                        if (newPass.length() < 6) {
+                            newPassword.setError(
+                                    "Password must contain at least 6 characters");
+                            newPassword.requestFocus();
+                            return;
+                        }
+
+                        // Validate confirmation
+                        if (!newPass.equals(confirmPass)) {
+                            confirmPassword.setError(
+                                    "Passwords do not match");
+                            confirmPassword.requestFocus();
+                            return;
+                        }
+
+                        if (oldPass.equals(newPass)) {
+                            newPassword.setError(
+                                    "Choose a different password");
+                            newPassword.requestFocus();
+                            return;
+                        }
+
+                        // Re-authenticate user
+                        AuthCredential credential =
+                                EmailAuthProvider.getCredential(
+                                        email, oldPass);
+
+                        dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                                .setEnabled(false);
+
+                        user.reauthenticate(credential)
+                                .addOnSuccessListener(unused -> {
+
+                                    // Update Firebase password
+                                    user.updatePassword(newPass)
+                                            .addOnSuccessListener(task -> {
+
+                                                Toast.makeText(this,
+                                                        "Password updated successfully",
+                                                        Toast.LENGTH_LONG).show();
+
+                                                dialog.dismiss();
+                                            })
+                                            .addOnFailureListener(e -> {
+
+                                                dialog.getButton(
+                                                                AlertDialog.BUTTON_POSITIVE)
+                                                        .setEnabled(true);
+
+                                                Toast.makeText(this,
+                                                        "Password update failed: "
+                                                                + e.getMessage(),
+                                                        Toast.LENGTH_LONG).show();
+                                            });
+                                })
+                                .addOnFailureListener(e -> {
+
+                                    dialog.getButton(
+                                                    AlertDialog.BUTTON_POSITIVE)
+                                            .setEnabled(true);
+
+                                    currentPassword.setError(
+                                            "Current password is incorrect");
+
+                                    currentPassword.requestFocus();
+                                });
+                    });
+        });
 
         dialog.show();
-
-        if (dialog.getWindow() != null) {
-            dialog.getWindow().setBackgroundDrawableResource(
-                    android.R.color.transparent
-            );
-
-            dialog.getWindow().setLayout(
-                    (int) (getResources().getDisplayMetrics().widthPixels * 0.90),
-                    WindowManager.LayoutParams.WRAP_CONTENT
-            );
-        }
     }
+
 
     private void sendPasswordReset(String email) {
 
