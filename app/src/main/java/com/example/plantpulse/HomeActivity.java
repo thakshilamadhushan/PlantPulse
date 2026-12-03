@@ -2,6 +2,8 @@ package com.example.plantpulse;
 
 import android.graphics.Color;
 import android.os.Bundle;
+import android.text.InputType;
+import android.util.Patterns;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -46,9 +48,12 @@ import android.view.WindowManager;
 import android.graphics.drawable.ColorDrawable;
 import android.app.Dialog;
 import android.widget.Button;
-import android.text.InputType;
 
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.DocumentSnapshot;
+
 
 public class HomeActivity extends AppCompatActivity {
 
@@ -1444,21 +1449,31 @@ public class HomeActivity extends AppCompatActivity {
                         showLogoutDialog());
     }
 
+
     private void showProfileDialog() {
 
         Dialog dialog = new Dialog(this);
         dialog.setContentView(R.layout.dialog_edit_account);
         dialog.setCancelable(true);
 
-        // Load locally saved profile details
-        SharedPreferences prefs = getSharedPreferences(
-                "PlantPulseUser", MODE_PRIVATE
-        );
+        // Firebase
+        FirebaseAuth auth = FirebaseAuth.getInstance();
+        FirebaseFirestore db = FirebaseFirestore.getInstance();
 
-        String name = prefs.getString("name", "Your Name");
-        String email = prefs.getString("email", "your@email.com");
-        String phone = prefs.getString("phone", "Not added");
-        String location = prefs.getString("location", "Not added");
+        FirebaseUser currentUser = auth.getCurrentUser();
+
+        if (currentUser == null) {
+            Toast.makeText(this,
+                    "Please log in first",
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        String uid = currentUser.getUid();
+
+        // SharedPreferences
+        SharedPreferences prefs = getSharedPreferences(
+                "PlantPulseUser", MODE_PRIVATE);
 
         // Profile views
         TextView tvName = dialog.findViewById(R.id.tvProfileName);
@@ -1469,181 +1484,305 @@ public class HomeActivity extends AppCompatActivity {
         TextView tvPhone = dialog.findViewById(R.id.tvPhone);
         TextView tvLocation = dialog.findViewById(R.id.tvLocation);
 
-        // Display current details
-        tvName.setText(name);
-        tvHeaderEmail.setText(email);
+        // Initial loading values
+        tvName.setText("Loading...");
+        tvHeaderEmail.setText(currentUser.getEmail());
+        tvFullName.setText("Loading...");
+        tvEmail.setText(currentUser.getEmail());
+        tvPhone.setText("Not added");
+        tvLocation.setText("Not added");
 
-        tvFullName.setText(name);
-        tvEmail.setText(email);
-        tvPhone.setText(phone);
-        tvLocation.setText(location);
+        // Load logged-in user's Firestore profile
+        db.collection("users")
+                .document(uid)
+                .get()
+                .addOnSuccessListener(document -> {
 
-        // Edit Full Name
-        dialog.findViewById(R.id.btnEditName).setOnClickListener(v ->
-                showEditValueDialog(
-                        "Edit Full Name",
-                        name,
-                        "Enter your full name",
-                        "name",
-                        tvFullName,
-                        tvName,
-                        prefs,
-                        InputType.TYPE_CLASS_TEXT |
-                                InputType.TYPE_TEXT_FLAG_CAP_WORDS
-                )
-        );
+                    if (document.exists()) {
 
-        // Edit Email
-        dialog.findViewById(R.id.btnEditEmail).setOnClickListener(v ->
-                showEditValueDialog(
-                        "Edit Email Address",
-                        email,
-                        "Enter your email",
-                        "email",
-                        tvEmail,
-                        tvHeaderEmail,
-                        prefs,
-                        InputType.TYPE_CLASS_TEXT |
-                                InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
-                )
-        );
+                        String name = document.getString("fullName");
+                        String email = document.getString("email");
+                        String phone = document.getString("phone");
+                        String location = document.getString("location");
 
-        // Edit Phone
-        dialog.findViewById(R.id.btnEditPhone).setOnClickListener(v ->
-                showEditValueDialog(
-                        "Edit Phone Number",
-                        phone,
-                        "Enter your phone number",
-                        "phone",
-                        tvPhone,
-                        null,
-                        prefs,
-                        InputType.TYPE_CLASS_PHONE
-                )
-        );
+                        if (name == null || name.isEmpty()) {
+                            name = "Your Name";
+                        }
 
-        // Edit Location
-        dialog.findViewById(R.id.btnEditLocation).setOnClickListener(v ->
-                showEditValueDialog(
-                        "Edit Location",
-                        location,
-                        "Enter your location",
-                        "location",
-                        tvLocation,
-                        null,
-                        prefs,
-                        InputType.TYPE_CLASS_TEXT |
-                                InputType.TYPE_TEXT_FLAG_CAP_WORDS
-                )
-        );
+                        if (email == null || email.isEmpty()) {
+                            email = currentUser.getEmail();
+                        }
 
-        // Change Password
+                        if (phone == null || phone.isEmpty()) {
+                            phone = "Not added";
+                        }
+
+                        if (location == null || location.isEmpty()) {
+                            location = "Not added";
+                        }
+
+                        // Display details
+                        tvName.setText(name);
+                        tvHeaderEmail.setText(email);
+
+                        tvFullName.setText(name);
+                        tvEmail.setText(email);
+                        tvPhone.setText(phone);
+                        tvLocation.setText(location);
+
+                        // Synchronize local cache
+                        prefs.edit()
+                                .putString("name", name)
+                                .putString("email", email)
+                                .putString("phone", phone)
+                                .putString("location", location)
+                                .apply();
+
+                    } else {
+                        tvName.setText("Your Name");
+                        tvFullName.setText("Your Name");
+
+                        Toast.makeText(this,
+                                "Profile document not found",
+                                Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .addOnFailureListener(e -> {
+                    Toast.makeText(this,
+                            "Profile loading failed: " + e.getMessage(),
+                            Toast.LENGTH_LONG).show();
+                });
+
+        // --------------------------------
+        // EDIT FULL NAME
+        // --------------------------------
+
+        dialog.findViewById(R.id.btnEditName)
+                .setOnClickListener(v -> {
+
+                    showEditValueDialog(
+                            "Edit Full Name",
+                            tvFullName.getText().toString(),
+                            "Enter your full name",
+                            "fullName",
+                            tvFullName,
+                            tvName,
+                            prefs,
+                            InputType.TYPE_CLASS_TEXT |
+                                    InputType.TYPE_TEXT_FLAG_CAP_WORDS
+                    );
+                });
+
+        // --------------------------------
+        // EDIT EMAIL
+        // --------------------------------
+
+        dialog.findViewById(R.id.btnEditEmail)
+                .setOnClickListener(v -> {
+
+                    showEditValueDialog(
+                            "Edit Email Address",
+                            tvEmail.getText().toString(),
+                            "Enter your email",
+                            "email",
+                            tvEmail,
+                            tvHeaderEmail,
+                            prefs,
+                            InputType.TYPE_CLASS_TEXT |
+                                    InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
+                    );
+                });
+
+        // --------------------------------
+        // EDIT PHONE
+        // --------------------------------
+
+        dialog.findViewById(R.id.btnEditPhone)
+                .setOnClickListener(v -> {
+
+                    showEditValueDialog(
+                            "Edit Phone Number",
+                            tvPhone.getText().toString(),
+                            "Enter your phone number",
+                            "phone",
+                            tvPhone,
+                            null,
+                            prefs,
+                            InputType.TYPE_CLASS_PHONE
+                    );
+                });
+
+        // --------------------------------
+        // EDIT LOCATION
+        // --------------------------------
+
+        dialog.findViewById(R.id.btnEditLocation)
+                .setOnClickListener(v -> {
+
+                    showEditValueDialog(
+                            "Edit Location",
+                            tvLocation.getText().toString(),
+                            "Enter your location",
+                            "location",
+                            tvLocation,
+                            null,
+                            prefs,
+                            InputType.TYPE_CLASS_TEXT |
+                                    InputType.TYPE_TEXT_FLAG_CAP_WORDS
+                    );
+                });
+
+        // --------------------------------
+        // CHANGE PASSWORD
+        // --------------------------------
+
         dialog.findViewById(R.id.btnChangePassword)
-                .setOnClickListener(v -> showChangePasswordDialog(email));
+                .setOnClickListener(v -> {
 
-        // Forgot Password
+                    String email = currentUser.getEmail();
+
+                    if (email != null) {
+                        showChangePasswordDialog(email);
+                    }
+                });
+
+        // --------------------------------
+        // FORGOT PASSWORD
+        // --------------------------------
+
         dialog.findViewById(R.id.btnForgotPassword)
-                .setOnClickListener(v -> sendPasswordReset(email));
+                .setOnClickListener(v -> {
 
-        // Close
+                    String email = currentUser.getEmail();
+
+                    if (email != null) {
+                        sendPasswordReset(email);
+                    }
+                });
+
+        // --------------------------------
+        // CLOSE PROFILE
+        // --------------------------------
+
         dialog.findViewById(R.id.btnCloseProfile)
                 .setOnClickListener(v -> dialog.dismiss());
 
+        // Show dialog
         dialog.show();
 
         if (dialog.getWindow() != null) {
+
             dialog.getWindow().setBackgroundDrawableResource(
-                    android.R.color.transparent
-            );
+                    android.R.color.transparent);
 
             dialog.getWindow().setLayout(
-                    (int) (getResources().getDisplayMetrics().widthPixels * 0.92),
+                    (int) (getResources()
+                            .getDisplayMetrics().widthPixels * 0.92),
                     WindowManager.LayoutParams.WRAP_CONTENT
             );
         }
     }
 
+
     private void showEditValueDialog(
             String title,
             String currentValue,
             String hint,
-            String key,
-            TextView displayView,
+            String fieldKey,
+            TextView targetView,
             TextView headerView,
             SharedPreferences prefs,
             int inputType) {
 
-        Dialog editDialog = new Dialog(this);
+        EditText input = new EditText(this);
 
-        editDialog.setContentView(R.layout.dialog_edit_value);
-        editDialog.setCancelable(true);
+        input.setInputType(inputType);
+        input.setSingleLine(true);
+        input.setHint(hint);
+        input.setText(currentValue);
 
-        TextView tvTitle = editDialog.findViewById(R.id.tvEditTitle);
-        EditText etValue = editDialog.findViewById(R.id.etEditValue);
+        // Put cursor at the end
+        input.setSelection(input.getText().length());
 
-        tvTitle.setText(title);
-        etValue.setHint(hint);
-        etValue.setInputType(inputType);
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle(title)
+                .setView(input)
+                .setNegativeButton("Cancel", (d, which) -> d.dismiss())
+                .setPositiveButton("Save", null)
+                .create();
 
-        if (!currentValue.equals("Not added")) {
-            etValue.setText(currentValue);
-            etValue.setSelection(etValue.getText().length());
-        }
+        dialog.setOnShowListener(d -> {
 
-        editDialog.findViewById(R.id.btnEditCancel)
-                .setOnClickListener(v -> editDialog.dismiss());
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                    .setOnClickListener(v -> {
 
-        editDialog.findViewById(R.id.btnEditSave)
-                .setOnClickListener(v -> {
+                        String newValue = input.getText()
+                                .toString().trim();
 
-                    String newValue = etValue.getText()
-                            .toString().trim();
+                        // Validate empty input
+                        if (newValue.isEmpty()) {
+                            input.setError("This field cannot be empty");
+                            return;
+                        }
 
-                    if (newValue.isEmpty()) {
-                        etValue.setError("This field is required");
-                        return;
-                    }
+                        // Validate email
+                        if (fieldKey.equals("email") &&
+                                !Patterns.EMAIL_ADDRESS.matcher(newValue).matches()) {
 
-                    if (key.equals("email") &&
-                            !android.util.Patterns.EMAIL_ADDRESS
-                                    .matcher(newValue).matches()) {
+                            input.setError("Enter a valid email address");
+                            return;
+                        }
 
-                        etValue.setError("Enter a valid email address");
-                        return;
-                    }
+                        // Get current Firebase user
+                        FirebaseUser user = FirebaseAuth.getInstance()
+                                .getCurrentUser();
 
-                    // Save profile information locally
-                    prefs.edit()
-                            .putString(key, newValue)
-                            .apply();
+                        if (user == null) {
+                            Toast.makeText(this,
+                                    "Please log in again",
+                                    Toast.LENGTH_SHORT).show();
+                            return;
+                        }
 
-                    displayView.setText(newValue);
+                        String uid = user.getUid();
 
-                    if (headerView != null) {
-                        headerView.setText(newValue);
-                    }
+                        FirebaseFirestore db =
+                                FirebaseFirestore.getInstance();
 
-                    Toast.makeText(
-                            this,
-                            "Updated successfully",
-                            Toast.LENGTH_SHORT
-                    ).show();
+                        // Update Firestore
+                        db.collection("users")
+                                .document(uid)
+                                .update(fieldKey, newValue)
+                                .addOnSuccessListener(unused -> {
 
-                    editDialog.dismiss();
-                });
+                                    // Update visible profile details
+                                    targetView.setText(newValue);
 
-        editDialog.show();
+                                    if (headerView != null) {
+                                        headerView.setText(newValue);
+                                    }
 
-        if (editDialog.getWindow() != null) {
-            editDialog.getWindow().setBackgroundDrawableResource(
-                    android.R.color.transparent
-            );
+                                    // Keep local preferences synchronized
+                                    prefs.edit()
+                                            .putString(fieldKey, newValue)
+                                            .apply();
 
-            editDialog.getWindow().setLayout(
-                    (int) (getResources().getDisplayMetrics().widthPixels * 0.88),
-                    WindowManager.LayoutParams.WRAP_CONTENT
-            );
-        }
+                                    Toast.makeText(this,
+                                            "Profile updated successfully",
+                                            Toast.LENGTH_SHORT).show();
+
+                                    dialog.dismiss();
+                                })
+                                .addOnFailureListener(e -> {
+
+                                    Toast.makeText(this,
+                                            "Update failed: " + e.getMessage(),
+                                            Toast.LENGTH_LONG).show();
+                                });
+                    });
+        });
+
+        dialog.show();
     }
 
 
@@ -1684,9 +1823,9 @@ public class HomeActivity extends AppCompatActivity {
                         return;
                     }
 
-                    if (newPassword.length() < 8) {
+                    if (newPassword.length() < 6) {
                         etNew.setError(
-                                "Password must contain at least 8 characters"
+                                "Password must contain at least 6 characters"
                         );
                         return;
                     }
