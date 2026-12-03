@@ -57,6 +57,11 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FirebaseFirestore;
 
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import java.io.InputStream;
+import java.io.IOException;
+
 
 public class HomeActivity extends AppCompatActivity {
 
@@ -121,7 +126,48 @@ public class HomeActivity extends AppCompatActivity {
     private ImageView dashboardProfileImageView;
     private SharedPreferences profilePrefs;
 
-    private ActivityResultLauncher<String[]> profileImagePicker;
+    private ActivityResultLauncher<String[]> profileImagePicker =
+            registerForActivityResult(
+                    new ActivityResultContracts.OpenDocument(),
+                    uri -> {
+                        if (uri == null) return;
+
+                        try {
+                            getContentResolver().takePersistableUriPermission(
+                                    uri,
+                                    Intent.FLAG_GRANT_READ_URI_PERMISSION
+                            );
+
+                            profilePrefs.edit()
+                                    .putString("profileImageUri", uri.toString())
+                                    .apply();
+
+                            if (profileImageView != null) {
+                                displayProfileImage(profileImageView, uri);
+                            }
+
+                            if (dashboardProfileImageView != null) {
+                                displayProfileImage(dashboardProfileImageView, uri);
+                            }
+
+                            Toast.makeText(
+                                    HomeActivity.this,
+                                    "Profile photo updated!",
+                                    Toast.LENGTH_SHORT
+                            ).show();
+
+                        } catch (Exception e) {
+                            e.printStackTrace();
+
+                            Toast.makeText(
+                                    HomeActivity.this,
+                                    "Unable to load profile photo",
+                                    Toast.LENGTH_SHORT
+                            ).show();
+                        }
+                    }
+            );
+    private ImageView currentProfileImageView;
     private FirebasePlantRepository plantRepository;
     private String currentUserId;
     private List<Plant> plantList = new ArrayList<>();
@@ -195,45 +241,6 @@ public class HomeActivity extends AppCompatActivity {
         profilePrefs = getSharedPreferences(
                 "PlantPulseUser",
                 MODE_PRIVATE
-        );
-
-        profileImagePicker = registerForActivityResult(
-                new ActivityResultContracts.OpenDocument(),
-                uri -> {
-
-                    if (uri != null) {
-
-                        try {
-                            getContentResolver().takePersistableUriPermission(
-                                    uri,
-                                    Intent.FLAG_GRANT_READ_URI_PERMISSION
-                            );
-
-                            // Save selected image URI
-                            profilePrefs.edit()
-                                    .putString("profileImageUri", uri.toString())
-                                    .apply();
-
-                            // Update profile image
-                            if (profileImageView != null) {
-                                profileImageView.setImageURI(uri);
-                            }
-
-                            Toast.makeText(
-                                    this,
-                                    "Profile photo updated!",
-                                    Toast.LENGTH_SHORT
-                            ).show();
-
-                        } catch (Exception e) {
-                            Toast.makeText(
-                                    this,
-                                    "Unable to update profile photo",
-                                    Toast.LENGTH_SHORT
-                            ).show();
-                        }
-                    }
-                }
         );
 
         View root = findViewById(R.id.dashboardRoot);
@@ -331,6 +338,96 @@ public class HomeActivity extends AppCompatActivity {
         setupDashboardActions();
 
         showTab(selectedTab);
+    }
+
+    private void displayProfileImage(ImageView imageView, Uri imageUri) {
+
+        if (imageView == null || imageUri == null) {
+            return;
+        }
+
+        try {
+            // First read image dimensions without loading the full bitmap
+            BitmapFactory.Options options = new BitmapFactory.Options();
+            options.inJustDecodeBounds = true;
+
+            try (InputStream inputStream =
+                         getContentResolver().openInputStream(imageUri)) {
+
+                BitmapFactory.decodeStream(inputStream, null, options);
+            }
+
+            // Resize large images before loading them
+            int maxSize = 512;
+
+            int imageWidth = options.outWidth;
+            int imageHeight = options.outHeight;
+
+            if (imageWidth <= 0 || imageHeight <= 0) {
+                imageView.setImageResource(R.drawable.profile_placeholder);
+                return;
+            }
+
+            int sampleSize = 1;
+
+            while (imageWidth / sampleSize > maxSize ||
+                    imageHeight / sampleSize > maxSize) {
+
+                sampleSize *= 2;
+            }
+
+            // Load the smaller bitmap
+            options.inJustDecodeBounds = false;
+            options.inSampleSize = sampleSize;
+            options.inPreferredConfig = Bitmap.Config.RGB_565;
+
+            Bitmap bitmap;
+
+            try (InputStream inputStream =
+                         getContentResolver().openInputStream(imageUri)) {
+
+                bitmap = BitmapFactory.decodeStream(
+                        inputStream,
+                        null,
+                        options
+                );
+            }
+
+            if (bitmap != null) {
+                imageView.setImageBitmap(bitmap);
+            } else {
+                imageView.setImageResource(R.drawable.profile_placeholder);
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            imageView.setImageResource(R.drawable.profile_placeholder);
+        }
+    }
+
+    private void loadProfileImage(ImageView imageView) {
+
+        if (imageView == null || profilePrefs == null) {
+            return;
+        }
+
+        String imageUri = profilePrefs.getString(
+                "profileImageUri",
+                null
+        );
+
+        if (imageUri != null && !imageUri.isEmpty()) {
+
+            displayProfileImage(
+                    imageView,
+                    Uri.parse(imageUri)
+            );
+
+        } else {
+            imageView.setImageResource(
+                    R.drawable.profile_placeholder
+            );
+        }
     }
 
     private void setupNavigation() {
@@ -1618,6 +1715,22 @@ public class HomeActivity extends AppCompatActivity {
         TextView tvName = dialog.findViewById(R.id.tvProfileName);
         TextView tvHeaderEmail = dialog.findViewById(R.id.tvProfileEmail);
 
+        // Profile image
+        profileImageView = dialog.findViewById(R.id.imgProfile);
+
+        ImageView btnEditProfilePhoto =
+                dialog.findViewById(R.id.btnEditProfilePhoto);
+
+        // Load previously saved image
+        loadProfileImage(profileImageView);
+
+        // Open gallery
+        if (btnEditProfilePhoto != null) {
+            btnEditProfilePhoto.setOnClickListener(v ->
+                    profileImagePicker.launch(new String[]{"image/*"})
+            );
+        }
+
         TextView tvFullName = dialog.findViewById(R.id.tvFullName);
         TextView tvEmail = dialog.findViewById(R.id.tvEmail);
         TextView tvPhone = dialog.findViewById(R.id.tvPhone);
@@ -1804,7 +1917,14 @@ public class HomeActivity extends AppCompatActivity {
         // --------------------------------
 
         dialog.findViewById(R.id.btnCloseProfile)
-                .setOnClickListener(v -> dialog.dismiss());
+                .setOnClickListener(v -> {
+
+                    profileImageView = null;
+
+                    dialog.dismiss();
+                });
+
+
 
         // Show dialog
         dialog.show();
@@ -2092,23 +2212,6 @@ public class HomeActivity extends AppCompatActivity {
                 "Password reset service is not configured yet",
                 Toast.LENGTH_LONG
         ).show();
-    }
-
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-
-        if (requestCode == 101 &&
-                resultCode == RESULT_OK &&
-                data != null &&
-                data.getData() != null) {
-
-            Uri imageUri = data.getData();
-
-            if (selectedProfileImage != null) {
-                selectedProfileImage.setImageURI(imageUri);
-            }
-        }
     }
 
     private void showDevicesDialog() {
