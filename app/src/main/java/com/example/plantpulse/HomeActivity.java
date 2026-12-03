@@ -122,6 +122,9 @@ public class HomeActivity extends AppCompatActivity {
     private SharedPreferences profilePrefs;
 
     private ActivityResultLauncher<String[]> profileImagePicker;
+    private FirebasePlantRepository plantRepository;
+    private String currentUserId;
+    private List<Plant> plantList = new ArrayList<>();
 
     private final String[] tabNames = {
             "Home",
@@ -167,8 +170,22 @@ public class HomeActivity extends AppCompatActivity {
 
         // Load the actual XML layout
         setContentView(R.layout.activity_home);
-
         updateGreeting();
+
+        // Initialize Firebase
+        plantRepository = new FirebasePlantRepository();
+
+        FirebaseUser firebaseUser =
+                FirebaseAuth.getInstance().getCurrentUser();
+
+        if (firebaseUser != null) {
+
+            currentUserId = firebaseUser.getUid();
+
+        } else {
+
+            currentUserId = null;
+        }
 
         profilePrefs = getSharedPreferences(
                 "PlantPulseUser",
@@ -742,64 +759,23 @@ public class HomeActivity extends AppCompatActivity {
         );
 
         plantsRecyclerView.setHasFixedSize(true);
+
         allPlants.clear();
 
-        // Sample plant data
-
-        allPlants.add(new Plant(
-                "Money Plant",
-                "Indoor",
-                R.drawable.money_plant,
-                true
-        ));
-
-        allPlants.add(new Plant(
-                "Calathea",
-                "Indoor",
-                R.drawable.calathea_plant,
-                false
-        ));
-
-        allPlants.add(new Plant(
-                "Aglaonema",
-                "Indoor",
-                R.drawable.aglaonema_plant,
-                true
-        ));
-
-        allPlants.add(new Plant(
-                "Snake Plant",
-                "Indoor",
-                R.drawable.snake_plant,
-                true
-        ));
-
-        allPlants.add(new Plant(
-                "Aloe Vera",
-                "Outdoor",
-                R.drawable.aloe_vera,
-                true
-        ));
-
-        allPlants.add(new Plant(
-                "Hibiscus",
-                "Outdoor",
-                R.drawable.hibiscus_plant,
-                false
-        ));
-
-        // Set adapter
-
+        // Initialize adapter with an empty list
         plantAdapter = new PlantAdapter(
                 this,
                 allPlants,
-                this::filterPlants
+                this::filterPlants,
+                this::onPlantDeleted
         );
 
         plantsRecyclerView.setAdapter(plantAdapter);
 
-        // Category buttons
+        // Load plants from Firebase
+        loadPlantsFromFirebase();
 
+        // Category buttons
         findViewById(R.id.categoryAll)
                 .setOnClickListener(v ->
                         selectPlantCategory("All"));
@@ -816,11 +792,12 @@ public class HomeActivity extends AppCompatActivity {
                 .setOnClickListener(v ->
                         selectPlantCategory("Low Care"));
 
+        // Add Plant button
         findViewById(R.id.btnAddPlant)
-                .setOnClickListener(v -> showAddPlantDialog());
+                .setOnClickListener(v ->
+                        showAddPlantDialog());
 
-        // Search functionality
-
+        // Search
         EditText search =
                 findViewById(R.id.plantSearch);
 
@@ -851,13 +828,62 @@ public class HomeActivity extends AppCompatActivity {
             }
         });
 
-        // Filter button
-
+        // Filter
         findViewById(R.id.plantFilter)
                 .setOnClickListener(v ->
                         showPlantFilterDialog());
 
         selectPlantCategory("All");
+    }
+
+    private void loadPlantsFromFirebase() {
+
+        if (currentUserId == null) {
+
+            Toast.makeText(
+                    this,
+                    "Please log in to view your plants",
+                    Toast.LENGTH_SHORT
+            ).show();
+
+            return;
+        }
+
+        plantRepository.getPlants(
+                currentUserId,
+
+                plants -> {
+
+                    allPlants.clear();
+
+                    allPlants.addAll(plants);
+
+                    filterPlants();
+                },
+
+                error -> {
+
+                    Toast.makeText(
+                            this,
+                            "Failed to load plants: "
+                                    + error.getMessage(),
+                            Toast.LENGTH_LONG
+                    ).show();
+                }
+        );
+    }
+
+    private void onPlantDeleted(Plant plant) {
+
+        allPlants.remove(plant);
+
+        filterPlants();
+
+        Toast.makeText(
+                this,
+                "Plant deleted successfully!",
+                Toast.LENGTH_SHORT
+        ).show();
     }
 
     private void selectPlantCategory(String category) {
@@ -1184,7 +1210,6 @@ public class HomeActivity extends AppCompatActivity {
         );
     }
 
-
     private void showCreatePostDialog() {
 
         selectedPostImageUri = null;
@@ -1380,7 +1405,6 @@ public class HomeActivity extends AppCompatActivity {
         }
     }
 
-
     private int postDp(float value) {
 
         return Math.round(
@@ -1492,7 +1516,6 @@ public class HomeActivity extends AppCompatActivity {
                 .setOnClickListener(v ->
                         showLogoutDialog());
     }
-
 
     private void showProfileDialog() {
 
@@ -1727,7 +1750,6 @@ public class HomeActivity extends AppCompatActivity {
         }
     }
 
-
     private void showEditValueDialog(
             String title,
             String currentValue,
@@ -1828,8 +1850,6 @@ public class HomeActivity extends AppCompatActivity {
 
         dialog.show();
     }
-
-
 
     private void showChangePasswordDialog(String email) {
 
@@ -1977,7 +1997,6 @@ public class HomeActivity extends AppCompatActivity {
 
         dialog.show();
     }
-
 
     private void sendPasswordReset(String email) {
 
@@ -2355,6 +2374,7 @@ public class HomeActivity extends AppCompatActivity {
             }
     );
 
+
     private void showAddPlantDialog() {
 
         selectedPlantImageUri = null;
@@ -2393,7 +2413,6 @@ public class HomeActivity extends AppCompatActivity {
         );
 
         // Plant species options
-
         String[] species = {
                 "Money Plant",
                 "Calathea",
@@ -2419,7 +2438,6 @@ public class HomeActivity extends AppCompatActivity {
         speciesSpinner.setAdapter(speciesAdapter);
 
         // Monitoring device options
-
         String[] devices = {
                 "No device connected"
         };
@@ -2438,7 +2456,6 @@ public class HomeActivity extends AppCompatActivity {
         deviceSpinner.setAdapter(deviceAdapter);
 
         // Select plant photo
-
         dialogView.findViewById(
                 R.id.addPlantPhotoContainer
         ).setOnClickListener(v -> {
@@ -2449,18 +2466,12 @@ public class HomeActivity extends AppCompatActivity {
         });
 
         // Create dialog
-
         AlertDialog dialog =
                 new AlertDialog.Builder(this)
-
                         .setTitle("Add New Plant")
-
                         .setView(dialogView)
-
                         .setNegativeButton("Cancel", null)
-
                         .setPositiveButton("Save Plant", null)
-
                         .create();
 
         dialog.setOnDismissListener(d -> {
@@ -2477,8 +2488,7 @@ public class HomeActivity extends AppCompatActivity {
                 Color.parseColor("#199600")
         );
 
-        // Save new plant
-
+        // Save plant to Firebase
         dialog.getButton(
                 AlertDialog.BUTTON_POSITIVE
         ).setOnClickListener(v -> {
@@ -2490,46 +2500,50 @@ public class HomeActivity extends AppCompatActivity {
                     .toString().trim();
 
             String selectedSpecies =
-                    speciesSpinner.getSelectedItem()
-                            .toString();
+                    speciesSpinner.getSelectedItem().toString();
 
-            String type =
-                    plantType.getCheckedRadioButtonId()
-                            == R.id.radioIndoor
-                            ? "Indoor"
-                            : "Outdoor";
+            String selectedDevice =
+                    deviceSpinner.getSelectedItem().toString();
 
-            // Validate inputs
+            int selectedTypeId =
+                    plantType.getCheckedRadioButtonId();
 
+            String type = selectedTypeId == R.id.radioIndoor
+                    ? "Indoor"
+                    : "Outdoor";
+
+            // Validate plant name
             if (name.isEmpty()) {
 
-                plantName.setError(
-                        "Enter plant name"
-                );
-
+                plantName.setError("Enter plant name");
                 plantName.requestFocus();
-
                 return;
             }
 
+            // Validate location
             if (location.isEmpty()) {
 
-                plantLocation.setError(
-                        "Enter plant location"
-                );
-
+                plantLocation.setError("Enter plant location");
                 plantLocation.requestFocus();
+                return;
+            }
+
+            // Check Firebase user
+            if (currentUserId == null || currentUserId.isEmpty()) {
+
+                Toast.makeText(
+                        HomeActivity.this,
+                        "Please log in before adding a plant",
+                        Toast.LENGTH_SHORT
+                ).show();
 
                 return;
             }
 
             // Default plant image
-
             int imageResource = R.drawable.money_plant;
 
-            // Create new plant
-            // Match this constructor to your Plant.java
-
+            // Create Plant object
             Plant newPlant = new Plant(
                     name,
                     type,
@@ -2538,37 +2552,79 @@ public class HomeActivity extends AppCompatActivity {
             );
 
             newPlant.setSpecies(selectedSpecies);
-
             newPlant.setLocation(location);
 
-            newPlant.setDeviceId(null);
+            // Save selected monitoring device
+            newPlant.setDeviceId(
+                    selectedDevice.equals("No device connected")
+                            ? ""
+                            : selectedDevice
+            );
 
+            // Save selected image URI
             if (selectedPlantImageUri != null) {
 
                 newPlant.setImageUri(
                         selectedPlantImageUri.toString()
                 );
+            } else {
+                newPlant.setImageUri("");
             }
 
-            // Add plant to the main list
+            // Set Firebase user ID
+            newPlant.setUserId(currentUserId);
 
-            allPlants.add(0, newPlant);
+            // Prevent multiple submissions
+            dialog.getButton(
+                    AlertDialog.BUTTON_POSITIVE
+            ).setEnabled(false);
 
-            // Refresh plant cards
+            dialog.getButton(
+                    AlertDialog.BUTTON_POSITIVE
+            ).setText("Saving...");
 
-            plantAdapter.updateList(
-                    new java.util.ArrayList<>(allPlants)
+            // Add plant to Firestore
+            plantRepository.addPlant(
+                    newPlant,
+
+                    documentReference -> {
+
+                        // Add to local list after Firebase success
+                        allPlants.add(0, newPlant);
+
+                        // Refresh plant list and filters
+                        filterPlants();
+
+                        // Scroll to newly added plant
+                        plantsRecyclerView.scrollToPosition(0);
+
+                        Toast.makeText(
+                                HomeActivity.this,
+                                "Plant added successfully!",
+                                Toast.LENGTH_SHORT
+                        ).show();
+
+                        dialog.dismiss();
+                    },
+
+                    error -> {
+
+                        // Allow the user to try again
+                        dialog.getButton(
+                                AlertDialog.BUTTON_POSITIVE
+                        ).setEnabled(true);
+
+                        dialog.getButton(
+                                AlertDialog.BUTTON_POSITIVE
+                        ).setText("Save Plant");
+
+                        Toast.makeText(
+                                HomeActivity.this,
+                                "Failed to add plant: " + error.getMessage(),
+                                Toast.LENGTH_LONG
+                        ).show();
+                    }
             );
-
-            plantsRecyclerView.scrollToPosition(0);
-
-            dialog.dismiss();
-
-            Toast.makeText(
-                    this,
-                    "Plant added successfully!",
-                    Toast.LENGTH_SHORT
-            ).show();
         });
     }
 
