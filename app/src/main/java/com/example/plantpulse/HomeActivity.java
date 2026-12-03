@@ -2187,34 +2187,89 @@ public class HomeActivity extends AppCompatActivity {
         );
     }
 
+
+
     private void showSyncDialog() {
 
-        new AlertDialog.Builder(this)
-
+        AlertDialog syncDialog = new AlertDialog.Builder(this)
                 .setTitle("Data & Sync")
-
                 .setMessage(
-                        "Synchronize your plant monitoring data "
-                                + "with the cloud.\n\n"
-                                + "Cloud synchronization is not configured."
+                        "Synchronize your plant data with Firebase Cloud.\n\n" +
+                                "Press Sync Now to retrieve the latest plant data."
                 )
-
-                .setPositiveButton(
-                        "Sync Now",
-                        (dialog, which) -> {
-
-                            Toast.makeText(
-                                    this,
-                                    "Connect Firebase to enable synchronization",
-                                    Toast.LENGTH_SHORT
-                            ).show();
-                        }
-                )
-
+                .setPositiveButton("Sync Now", null)
                 .setNegativeButton("Close", null)
+                .create();
 
-                .show();
+        syncDialog.show();
+
+        syncDialog.getButton(
+                AlertDialog.BUTTON_POSITIVE
+        ).setTextColor(Color.parseColor("#199600"));
+
+        syncDialog.getButton(
+                AlertDialog.BUTTON_POSITIVE
+        ).setOnClickListener(v -> {
+
+            if (currentUserId == null || currentUserId.isEmpty()) {
+
+                Toast.makeText(
+                        this,
+                        "Please log in to synchronize data.",
+                        Toast.LENGTH_SHORT
+                ).show();
+
+                return;
+            }
+
+            // Show loading dialog
+            AlertDialog loadingDialog =
+                    new AlertDialog.Builder(this)
+                            .setTitle("Synchronizing...")
+                            .setMessage("Retrieving your plant data from Firebase...")
+                            .setCancelable(false)
+                            .create();
+
+            loadingDialog.show();
+
+            // Get plants from Firebase
+            plantRepository.getPlants(
+                    currentUserId,
+
+                    // Success callback
+                    plants -> {
+
+                        allPlants.clear();
+                        allPlants.addAll(plants);
+
+                        // Refresh RecyclerView
+                        filterPlants();
+
+                        loadingDialog.dismiss();
+                        syncDialog.dismiss();
+
+                        Toast.makeText(
+                                HomeActivity.this,
+                                "Synchronization completed successfully!",
+                                Toast.LENGTH_SHORT
+                        ).show();
+                    },
+
+                    // Error callback
+                    error -> {
+
+                        loadingDialog.dismiss();
+
+                        Toast.makeText(
+                                HomeActivity.this,
+                                "Sync failed: " + error.getMessage(),
+                                Toast.LENGTH_LONG
+                        ).show();
+                    }
+            );
+        });
     }
+
 
     private void showHelpDialog() {
 
