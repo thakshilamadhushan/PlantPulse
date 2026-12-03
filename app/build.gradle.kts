@@ -1,5 +1,8 @@
+import org.gradle.kotlin.dsl.implementation
+
 plugins {
     alias(libs.plugins.android.application)
+    id ("com.google.gms.google-services")
 }
 
 android {
@@ -42,4 +45,19 @@ dependencies {
     androidTestImplementation(libs.espresso.core)
 
     implementation("androidx.recyclerview:recyclerview:1.3.2")
+
+    // Firebase
+    implementation(platform("com.google.firebase:firebase-bom:34.0.0"))
+
+    // Authentication
+    implementation ("com.google.firebase:firebase-auth")
+
+    // Cloud Firestore
+    implementation ("com.google.firebase:firebase-firestore")
+
+    // Firebase Storage
+    implementation ("com.google.firebase:firebase-storage")
+
+    // Notifications
+    implementation ("com.google.firebase:firebase-messaging")
 }

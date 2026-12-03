@@ -48,6 +48,8 @@ import android.app.Dialog;
 import android.widget.Button;
 import android.text.InputType;
 
+import com.google.firebase.auth.FirebaseAuth;
+
 public class HomeActivity extends AppCompatActivity {
 
     private static final int GREEN = 0xFF168E00;
@@ -2029,7 +2031,7 @@ public class HomeActivity extends AppCompatActivity {
                                 "Log Out",
                                 (d, which) -> {
 
-                                    // FirebaseAuth.getInstance().signOut();
+                                    FirebaseAuth.getInstance().signOut();
 
                                     Intent intent = new Intent(
                                             HomeActivity.this,
