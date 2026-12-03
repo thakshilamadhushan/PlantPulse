@@ -60,7 +60,6 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import java.io.InputStream;
-import java.io.IOException;
 
 
 public class HomeActivity extends AppCompatActivity {
@@ -238,10 +237,15 @@ public class HomeActivity extends AppCompatActivity {
         // Update greeting
         updateGreeting();
 
+        dashboardProfileImageView =
+                findViewById(R.id.dashboardProfileImage);
+
         profilePrefs = getSharedPreferences(
                 "PlantPulseUser",
                 MODE_PRIVATE
         );
+
+        loadProfileImage(dashboardProfileImageView);
 
         View root = findViewById(R.id.dashboardRoot);
 

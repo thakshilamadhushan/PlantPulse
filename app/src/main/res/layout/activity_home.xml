@@ -40,15 +40,15 @@
                     android:layout_marginTop="20dp"
                     android:layout_marginBottom="16dp"
                     android:gravity="center_vertical">
-                    <TextView
+                    <ImageView
+                        android:id="@+id/dashboardProfileImage"
                         android:layout_width="40dp"
                         android:layout_height="40dp"
-                        android:text="@string/user_logo"
-                        android:textSize="17sp"
-                        android:textColor="#111111"
-                        android:textStyle="bold"
-                        android:gravity="center"
-                        android:background="@drawable/dashboard_mint" />
+                        android:src="@drawable/profile_placeholder"
+                        android:scaleType="centerCrop"
+                        android:background="@drawable/profile_circle_bg"
+                        android:clipToOutline="true"
+                        android:contentDescription="User profile photo" />
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
