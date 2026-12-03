@@ -60,4 +60,6 @@ dependencies {
 
     // Notifications
     implementation ("com.google.firebase:firebase-messaging")
+
+    implementation("com.github.bumptech.glide:glide:4.16.0")
 }

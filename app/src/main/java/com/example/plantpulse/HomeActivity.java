@@ -56,7 +56,6 @@ import com.google.firebase.auth.EmailAuthProvider;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.firestore.DocumentSnapshot;
 
 
 public class HomeActivity extends AppCompatActivity {
@@ -126,6 +125,11 @@ public class HomeActivity extends AppCompatActivity {
     private FirebasePlantRepository plantRepository;
     private String currentUserId;
     private List<Plant> plantList = new ArrayList<>();
+    private RecyclerView dashboardPlantsRecyclerView;
+
+    private DashboardPlantAdapter dashboardPlantAdapter;
+
+    private List<Plant> dashboardPlantList = new ArrayList<>();
 
     private final String[] tabNames = {
             "Home",
@@ -171,22 +175,22 @@ public class HomeActivity extends AppCompatActivity {
 
         // Load the actual XML layout
         setContentView(R.layout.activity_home);
-        updateGreeting();
 
-        // Initialize Firebase
+        // Initialize Firebase repository first
         plantRepository = new FirebasePlantRepository();
 
+        // Get logged-in user
         FirebaseUser firebaseUser =
                 FirebaseAuth.getInstance().getCurrentUser();
 
         if (firebaseUser != null) {
-
             currentUserId = firebaseUser.getUid();
-
         } else {
-
             currentUserId = null;
         }
+
+        // Update greeting
+        updateGreeting();
 
         profilePrefs = getSharedPreferences(
                 "PlantPulseUser",
@@ -253,6 +257,29 @@ public class HomeActivity extends AppCompatActivity {
                 findViewById(R.id.dashboardSettings);
 
         setupSettings();
+
+        // Dashboard plants RecyclerView
+        dashboardPlantsRecyclerView =
+                findViewById(R.id.dashboardPlantsRecyclerView);
+
+        if (dashboardPlantsRecyclerView != null) {
+
+            dashboardPlantsRecyclerView.setLayoutManager(
+                    new GridLayoutManager(this, 2)
+            );
+
+            dashboardPlantAdapter =
+                    new DashboardPlantAdapter(dashboardPlantList);
+
+            dashboardPlantsRecyclerView.setAdapter(
+                    dashboardPlantAdapter
+            );
+
+            dashboardPlantsRecyclerView.setNestedScrollingEnabled(false);
+
+            // Load plants only after adapter initialization
+            loadDashboardPlants();
+        }
 
         // Handle status bar and navigation bar spacing
         ViewCompat.setOnApplyWindowInsetsListener(
@@ -323,7 +350,6 @@ public class HomeActivity extends AppCompatActivity {
             );
         }
     }
-
 
     private void showTab(int index) {
 
@@ -417,6 +443,7 @@ public class HomeActivity extends AppCompatActivity {
                 ).show()
         );
     }
+
     private void updateGreeting() {
 
         // Get logged-in user's name
@@ -455,6 +482,50 @@ public class HomeActivity extends AppCompatActivity {
         tvGreetingName.setText(greeting + ", " + userName);
 
         tvPlantMessage.setText("Your plants look good today!");
+    }
+
+    private void loadDashboardPlants() {
+
+        if (currentUserId == null || currentUserId.isEmpty()) {
+
+            return;
+        }
+
+        if (plantRepository == null ||
+                dashboardPlantAdapter == null) {
+
+            return;
+        }
+
+        plantRepository.getPlants(
+                currentUserId,
+
+                plants -> {
+
+                    dashboardPlantList.clear();
+
+                    dashboardPlantList.addAll(plants);
+
+                    dashboardPlantAdapter.notifyDataSetChanged();
+
+                    // Show empty state or hide it if you have one
+                    if (dashboardPlantsRecyclerView != null) {
+                        dashboardPlantsRecyclerView.setVisibility(
+                                plants.isEmpty() ? View.GONE : View.VISIBLE
+                        );
+                    }
+                },
+
+                error -> {
+
+                    Toast.makeText(
+                            HomeActivity.this,
+                            "Failed to load dashboard plants: "
+                                    + error.getMessage(),
+                            Toast.LENGTH_LONG
+                    ).show();
+                }
+        );
     }
 
     private void setupHistory() {
@@ -2188,8 +2259,6 @@ public class HomeActivity extends AppCompatActivity {
         );
     }
 
-
-
     private void showSyncDialog() {
 
         AlertDialog syncDialog = new AlertDialog.Builder(this)
@@ -2243,8 +2312,16 @@ public class HomeActivity extends AppCompatActivity {
                         allPlants.clear();
                         allPlants.addAll(plants);
 
-                        // Refresh RecyclerView
+                        // Refresh Plants page
                         filterPlants();
+
+                        // Refresh Dashboard page
+                        dashboardPlantList.clear();
+                        dashboardPlantList.addAll(plants);
+
+                        if (dashboardPlantAdapter != null) {
+                            dashboardPlantAdapter.notifyDataSetChanged();
+                        }
 
                         loadingDialog.dismiss();
                         syncDialog.dismiss();
@@ -2649,15 +2726,18 @@ public class HomeActivity extends AppCompatActivity {
             plantRepository.addPlant(
                     newPlant,
 
-                    documentReference -> {
+                    documentId -> {
 
-                        // Add to local list after Firebase success
+                        // Add newly created plant to existing local list
                         allPlants.add(0, newPlant);
 
-                        // Refresh plant list and filters
+                        // Refresh existing plant screen
                         filterPlants();
 
-                        // Scroll to newly added plant
+                        // Refresh dashboard RecyclerView
+                        loadDashboardPlants();
+
+                        // Scroll existing plant list to top
                         plantsRecyclerView.scrollToPosition(0);
 
                         Toast.makeText(
@@ -2671,7 +2751,7 @@ public class HomeActivity extends AppCompatActivity {
 
                     error -> {
 
-                        // Allow the user to try again
+                        // Allow retry
                         dialog.getButton(
                                 AlertDialog.BUTTON_POSITIVE
                         ).setEnabled(true);

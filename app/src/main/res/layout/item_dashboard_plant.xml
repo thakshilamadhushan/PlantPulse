@@ -1,0 +1,127 @@
+<FrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="200dp"
+    android:layout_margin="5dp"
+    android:background="@drawable/dashboard_plant_card"
+    android:clipToOutline="true">
+
+    <!-- Plant Image - Right Side -->
+    <ImageView
+        android:id="@+id/ivDashboardPlant"
+        android:layout_width="165dp"
+        android:layout_height="190dp"
+        android:layout_gravity="end|center_vertical"
+        android:scaleType="fitCenter"
+        android:translationX="70dp"
+        android:importantForAccessibility="no"/>
+
+    <!-- Plant Details - Top Left -->
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|start"
+        android:orientation="vertical"
+        android:paddingStart="12dp"
+        android:paddingTop="12dp">
+
+        <TextView
+            android:id="@+id/tvPlantLocation"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="11sp"
+            android:textColor="#555555"/>
+
+        <TextView
+            android:id="@+id/tvPlantName"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="19sp"
+            android:textColor="#111111"
+            android:textStyle="bold"
+            android:maxWidth="145dp"
+            android:maxLines="1"
+            android:ellipsize="end"/>
+
+    </LinearLayout>
+
+    <!-- Water and Moisture Statistics -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|start"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:paddingBottom="16dp">
+
+        <!-- Water Statistic -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <View
+                android:layout_width="5dp"
+                android:layout_height="38dp"
+                android:background="#9AF044"/>
+
+            <TextView
+                android:id="@+id/tvPlantWater"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="7dp"
+                android:text="14%\nWater"
+                android:textSize="12sp"
+                android:textColor="#111111"
+                android:lineSpacingExtra="-2dp"/>
+
+        </LinearLayout>
+
+        <!-- Moisture Statistic -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <View
+                android:layout_width="5dp"
+                android:layout_height="38dp"
+                android:background="#9AF044"/>
+
+            <TextView
+                android:id="@+id/tvPlantMoisture"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="7dp"
+                android:text="98%\nMoisture"
+                android:textSize="12sp"
+                android:textColor="#111111"
+                android:lineSpacingExtra="-2dp"/>
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+    <!-- Low Care Badge - Preserved -->
+    <TextView
+        android:id="@+id/tvLowCareBadge"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|end"
+        android:layout_margin="8dp"
+        android:paddingHorizontal="8dp"
+        android:paddingVertical="4dp"
+        android:text="Low Care"
+        android:textColor="#199600"
+        android:textSize="10sp"
+        android:textStyle="bold"
+        android:background="@drawable/add_plant_photo_bg"
+        android:visibility="gone"/>
+
+</FrameLayout>

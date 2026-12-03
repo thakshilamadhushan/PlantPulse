@@ -20,6 +20,8 @@ public class Plant {
     private String location;
     private String imageUri;
     private String deviceId;
+    private double waterLevel;
+    private double soilMoisture;
 
     // Firebase fields
     private String userId;
@@ -154,6 +156,22 @@ public class Plant {
 
     public void setFavorite(boolean favorite) {
         this.favorite = favorite;
+    }
+
+    public double getWaterLevel() {
+        return waterLevel;
+    }
+
+    public void setWaterLevel(double waterLevel) {
+        this.waterLevel = waterLevel;
+    }
+
+    public double getSoilMoisture() {
+        return soilMoisture;
+    }
+
+    public void setSoilMoisture(double soilMoisture) {
+        this.soilMoisture = soilMoisture;
     }
 
     // User ID

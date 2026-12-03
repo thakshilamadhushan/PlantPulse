@@ -115,6 +115,18 @@ public class FirebasePlantRepository {
                                 document.getString("userId")
                         );
 
+                        // Read latest sensor values from the plant document
+                        Number water = (Number) document.get("waterLevel");
+                        Number moisture = (Number) document.get("soilMoisture");
+
+                        plant.setWaterLevel(
+                                water != null ? water.doubleValue() : -1
+                        );
+
+                        plant.setSoilMoisture(
+                                moisture != null ? moisture.doubleValue() : -1
+                        );
+
                         Timestamp createdAt =
                                 document.getTimestamp("createdAt");
 
@@ -155,6 +167,34 @@ public class FirebasePlantRepository {
                 })
                 .addOnFailureListener(e -> {
 
+                    if (error != null) {
+                        error.onError(e);
+                    }
+                });
+    }
+
+    public void updateSensorReadings(
+            String plantId,
+            double waterLevel,
+            double soilMoisture,
+            OnSuccess success,
+            OnError error) {
+
+        Map<String, Object> readings = new HashMap<>();
+
+        readings.put("waterLevel", waterLevel);
+        readings.put("soilMoisture", soilMoisture);
+        readings.put("lastReadingAt", Timestamp.now());
+
+        db.collection(COLLECTION)
+                .document(plantId)
+                .update(readings)
+                .addOnSuccessListener(unused -> {
+                    if (success != null) {
+                        success.onSuccess(plantId);
+                    }
+                })
+                .addOnFailureListener(e -> {
                     if (error != null) {
                         error.onError(e);
                     }
